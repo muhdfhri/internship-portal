@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationGroup;
 use Filament\Pages;
 use Filament\Panel;
 use Filament\PanelProvider;
@@ -21,7 +22,7 @@ use App\Filament\Admin\Widgets\MagangOverview;
 use App\Filament\Admin\Resources\InternshipRequirementResource;
 use App\Filament\Admin\Resources\PendaftaranMagangResource;
 use App\Filament\Admin\Resources\UserResource;
-use App\Filament\Admin\Resources\SettingsResource;
+use App\Filament\Admin\Resources\PengajuanMagangResource;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -39,7 +40,21 @@ class AdminPanelProvider extends PanelProvider
                 UserResource::class,
                 InternshipRequirementResource::class,
                 PendaftaranMagangResource::class,
-                // SettingsResource::class,
+                PengajuanMagangResource::class,
+            ])
+            ->navigationGroups([
+                NavigationGroup::make('Dashboard')
+                    ->collapsible(false),
+                NavigationGroup::make('Manajemen Magang')
+                    ->collapsible(false)
+                    ->collapsed(false),
+                NavigationGroup::make('Pengajuan Magang')
+                    ->collapsible(false)
+                    ->collapsed(false),
+                NavigationGroup::make('Manajemen Pengguna')
+                    ->collapsible(false),
+                NavigationGroup::make('Pengaturan')
+                    ->collapsible(false),
             ])
             ->discoverResources(in: app_path('Filament/Admin/Resources'), for: 'App\\Filament\\Admin\\Resources')
             ->discoverPages(in: app_path('Filament/Admin/Pages'), for: 'App\\Filament\\Admin\\Pages')

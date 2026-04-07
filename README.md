@@ -1,199 +1,87 @@
-# 📋 SiAMang - Sistem Informasi Administrasi Magang
+# SiAMang - Sistem Informasi Anak Magang
 
-## 🎯 Deskripsi Proyek
-SiAMang adalah sistem informasi berbasis web yang dirancang untuk mengelola proses administrasi pendaftaran magang secara digital. Sistem ini memudahkan mahasiswa dalam mendaftar magang dan admin dalam mengelola pendaftaran secara efisien.
+[![Laravel Version](https://img.shields.io/badge/Laravel-11.x-red.svg)](https://laravel.com)
+[![PHP Version](https://img.shields.io/badge/PHP-8.3%2B-blue.svg)](https://php.net)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4.x-38bdf8.svg)](https://tailwindcss.com)
+[![Filament](https://img.shields.io/badge/Filament-3.x-cyan.svg)](https://filamentphp.com)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-## 🚀 Fitur Utama
+## 📋 Tentang Aplikasi
 
-### 👥 Untuk Mahasiswa
-- **Pendaftaran Online**: Daftar magang secara digital tanpa antri
-- **Upload Dokumen**: Upload CV, KTM, dan dokumen pendukung
-- **Tracking Status**: Pantau status pendaftaran secara real-time
-- **Cetak Bukti**: Cetak bukti pendaftaran setelah submit
+**SiAMang** (Sistem Informasi Anak Magang) adalah platform manajemen pendaftaran magang berbasis web yang dibangun untuk memudahkan mahasiswa dalam mendaftar program magang di Kantor Wilayah Imigrasi Sumatera Utara. Aplikasi ini menyediakan dua jalur pendaftaran: **Lowongan Magang Resmi** dan **Pengajuan Magang Mandiri**.
 
-### 🔧 Untuk Admin
-- **Dashboard Admin**: Kelola semua pendaftaran dari satu tempat
-- **Manajemen Persyaratan**: Atur persyaratan magang per periode
-- **Approval System**: Approve/reject pendaftaran dengan mudah
-- **Laporan**: Cetak laporan pendaftaran harian/bulanan
-- **Manajemen User**: Kelola data mahasiswa dan admin
+### 🎯 Tujuan
 
-### 📊 Fitur Tambahan
-- **Notifikasi Email**: Pemberitahuan otomatis via email
-- **OTP Security**: Verifikasi email dengan kode OTP
-- **Multi Kampus**: Dukungan untuk berbagai universitas
-- **Responsive Design**: Akses dari HP atau laptop
-
-## 🛠️ Teknologi yang Digunakan
-
-### Backend
-- **Framework**: Laravel 11.x
-- **Database**: MySQL
-- **Authentication**: Laravel Breeze
-- **Admin Panel**: Filament Admin
-- **Queue**: Laravel Queue untuk email
-
-### Frontend
-- **Template Engine**: Blade
-- **CSS Framework**: Bootstrap 5
-- **JavaScript**: Vanilla JS + Alpine.js
-- **Icons**: Font Awesome
-
-### Tools & Services
-- **Email**: SMTP untuk notifikasi
-- **Storage**: Local storage untuk file upload
-- **Queue Worker**: Redis untuk background jobs
-
-## 📦 Instalasi
-
-### Prasyarat
-- PHP 8.2 atau lebih baru
-- Composer
-- MySQL 8.0+
-- Node.js & NPM
-
-### Langkah Instalasi
-
-1. **Clone Repository**
-   ```bash
-   git clone https://github.com/Jhunkcion/SiAMang.git
-   cd SiAMang
-   ```
-
-2. **Install Dependencies**
-   ```bash
-   composer install
-   npm install
-   ```
-
-3. **Setup Environment**
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
-
-4. **Konfigurasi Database**
-   - Buat database baru di MySQL
-   - Update `.env` dengan kredensial database
-
-5. **Migrate Database**
-   ```bash
-   php artisan migrate
-   php artisan db:seed
-   ```
-
-6. **Build Assets**
-   ```bash
-   npm run build
-   ```
-
-7. **Jalankan Server**
-   ```bash
-   php artisan serve
-   ```
-
-## 🔐 Login Default
-
-### Admin
-- **Email**: admin@example.com
-- **Password**: admin123
-
-## 📁 Struktur Folder
-
-```
-SiAMang/
-├── app/
-│   ├── Filament/Admin/      # Admin panel
-│   ├── Http/Controllers/    # Logic aplikasi
-│   ├── Models/              # Database models
-│   └── Mail/                # Email templates
-├── resources/
-│   ├── views/               # Blade templates
-│   ├── css/                 # Styles
-│   └── js/                  # JavaScript
-├── public/                  # Assets publik
-├── routes/                  # Route definitions
-└── storage/                 # File uploads
-```
-
-## 🎯 Cara Penggunaan
-
-### Untuk Mahasiswa
-1. **Registrasi**: Buat akun dengan email kampus
-2. **Verifikasi**: Konfirmasi email dengan OTP
-3. **Login**: Masuk dengan kredensial yang sudah dibuat
-4. **Daftar Magang**: Isi form pendaftaran dan upload dokumen
-5. **Cetak Bukti**: Download bukti pendaftaran
-
-### Untuk Admin
-1. **Login Admin**: Gunakan akun admin untuk masuk
-2. **Dashboard**: Lihat semua pendaftaran
-3. **Kelola Persyaratan**: Atur syarat magang per periode
-4. **Proses Pendaftaran**: Review dan approve/reject pendaftaran
-5. **Cetak Laporan**: Generate laporan pendaftaran
-
-## 📊 API Endpoints
-
-### Authentication
-- `POST /register` - Registrasi mahasiswa
-- `POST /login` - Login user
-- `POST /logout` - Logout user
-- `POST /verify-otp` - Verifikasi email
-
-### Pendaftaran
-- `GET /pendaftaran` - List semua pendaftaran
-- `POST /pendaftaran` - Buat pendaftaran baru
-- `GET /pendaftaran/{id}` - Detail pendaftaran
-- `PUT /pendaftaran/{id}` - Update pendaftaran
-- `DELETE /pendaftaran/{id}` - Hapus pendaftaran
-
-## 🐛 Troubleshooting
-
-### Masalah Umum
-1. **Database Connection Error**
-   - Pastikan MySQL berjalan
-   - Cek konfigurasi `.env`
-
-2. **Email Not Working**
-   - Konfigurasi SMTP di `.env`
-   - Jalankan queue worker: `php artisan queue:work`
-
-3. **File Upload Error**
-   - Cek permission folder `storage/`
-   - Pastikan PHP upload limit cukup
-
-### Command Berguna
-```bash
-# Clear cache
-php artisan cache:clear
-php artisan config:clear
-php artisan route:clear
-
-# Reset database
-php artisan migrate:fresh --seed
-
-# Check queue
-php artisan queue:listen
-```
-
-## 🤝 Kontribusi
-
-Kami terbuka untuk kontribusi! Silakan:
-1. Fork repository ini
-2. Buat branch fitur baru (`git checkout -b fitur-baru`)
-3. Commit perubahan (`git commit -m 'Add fitur baru'`)
-4. Push ke branch (`git push origin fitur-baru`)
-5. Buat Pull Request
-
-## 📞 Kontak
-
-Untuk pertanyaan atau bantuan:
-- **Issues**: [GitHub Issues](https://github.com/Jhunkcion/SiAMang/issues)
-
-## 📄 Lisensi
-
-Proyek ini dilisensikan di bawah [MIT License](LICENSE)
+- Memudahkan mahasiswa dalam mendaftar program magang secara online
+- Menyediakan sistem manajemen pendaftaran yang terstruktur untuk admin
+- Mengotomatisasi proses verifikasi dan notifikasi pendaftaran
+- Menyediakan dashboard monitoring untuk admin dan user
 
 ---
 
-**Dibuat dengan ❤️ oleh Jhunkcion**
+## ✨ Fitur Utama
+
+### 👤 Untuk Pengguna (Mahasiswa)
+
+| Fitur | Deskripsi |
+|-------|-----------|
+| **Registrasi & Login** | Pendaftaran akun dengan verifikasi OTP via email |
+| **Lihat Lowongan Magang** | Menampilkan daftar lowongan magang yang tersedia dengan filter dan pencarian |
+| **Pendaftaran Lowongan** | Form pendaftaran dengan upload dokumen (CV, Transkrip, Surat Pengantar) |
+| **Pengajuan Mandiri** | Pengajuan magang dengan jadwal fleksibel sesuai kebutuhan |
+| **Riwayat Pendaftaran** | Melihat semua riwayat pendaftaran (lowongan resmi & pengajuan mandiri) |
+| **Cetak Bukti** | Download bukti pendaftaran dalam format PDF |
+| **Profil Pengguna** | Edit profil dan ubah password |
+| **Notifikasi Email** | Menerima email notifikasi saat status pendaftaran berubah |
+
+### 👨‍💼 Untuk Admin
+
+| Fitur | Deskripsi |
+|-------|-----------|
+| **Dashboard Admin (Filament)** | Panel admin modern dengan berbagai fitur manajemen |
+| **Manajemen Lowongan** | CRUD lowongan magang (posisi, kuota, deadline, dokumen, dll) |
+| **Manajemen Pendaftaran** | Lihat, edit, verifikasi pendaftaran mahasiswa |
+| **Manajemen Pengajuan** | Kelola pengajuan magang mandiri dari mahasiswa |
+| **Manajemen Pengguna** | Kelola data pengguna (mahasiswa dan admin) |
+| **Export Data** | Export data pendaftaran ke Excel |
+| **Laporan Bulanan** | Cetak laporan pendaftaran per bulan |
+| **Toggle Pendaftaran** | Buka/tutup periode pendaftaran |
+| **Notifikasi Massal** | Kirim notifikasi email ke multiple pendaftar |
+
+---
+
+## 🛠️ Tech Stack
+
+### Backend
+- **Framework**: Laravel 11.x
+- **PHP**: 8.3+
+- **Database**: MySQL 8.0
+- **Authentication**: Laravel Breeze + OTP Verification
+
+### Frontend
+- **CSS Framework**: Tailwind CSS 4.x
+- **UI Components**: Flowbite, DaisyUI
+- **Icons**: Lucide Icons
+- **Animations**: AOS (Animate On Scroll)
+
+### Admin Panel
+- **Filament PHP** 3.x - Admin dashboard dengan komponen modern
+
+### Development Tools
+- **Vite** - Asset bundling
+- **NPM** - Package management
+
+---
+
+## 📁 Struktur Database
+
+### Tabel Utama
+
+| Tabel | Deskripsi |
+|-------|-----------|
+| `users` | Data pengguna (mahasiswa & admin) |
+| `internship_requirements` | Data lowongan magang (posisi, kuota, deadline, dll) |
+| `pendaftaran_magangs` | Data pendaftaran lowongan resmi |
+| `pengajuan_magangs` | Data pengajuan magang mandiri |
+| `settings` | Pengaturan sistem (status pendaftaran, dll) |
+| `universitas` | Data universitas/kampus |

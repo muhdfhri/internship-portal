@@ -7,271 +7,380 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use App\Models\PendaftaranMagang;
-use App\Models\AnggotaMagang;
+use App\Models\InternshipRequirement;
 use App\Models\Setting;
 use App\Models\Universitas;
 use Illuminate\Support\Facades\Crypt;
 
 class PendaftaranController extends Controller
 {
-    // Menampilkan form pendaftaran atau status pendaftaran
-    public function create()
+    /**
+     * Menampilkan form pendaftaran berdasarkan requirement_id.
+     * Dipanggil dari tombol "Daftar Sekarang" di halaman detail lowongan:
+     *   route('pendaftaran') + query ?requirement_id=X
+     * Atau dari route('user.pendaftaran') tanpa query (dashboard).
+     */
+    public function create(Request $request)
     {
         $user = Auth::user();
 
-        // Ambil daftar universitas untuk dropdown dan bersihkan karakternya
-        $universitas = Universitas::orderBy('nama_universitas')->get();
-        
-        // Bersihkan karakter newline pada setiap record universitas
-        foreach ($universitas as $univ) {
-            $univ->nama_universitas = trim(preg_replace('/[\r\n\t]+/', '', $univ->nama_universitas));
+        // ── Universitas dropdown ──────────────────────────────────────
+        $universitas = Universitas::orderBy('nama_universitas')->get()
+            ->map(function ($u) {
+                $u->nama_universitas = trim(preg_replace('/[\r\n\t]+/', '', $u->nama_universitas));
+                return $u;
+            });
+
+        // ── Pendaftaran terakhir user ─────────────────────────────────
+        $pendaftaran = PendaftaranMagang::with(['requirement'])
+            ->where('user_id', $user->id)
+            ->latest()
+            ->first();
+
+        // ── Requirement yang ingin didaftar ───────────────────────────
+        // Prioritas: query string → session → null
+        $requirementId = $request->query('requirement_id', session('requirement_id'));
+        $requirement = null;
+
+        if ($requirementId) {
+            $requirement = InternshipRequirement::where('id', $requirementId)
+                ->where('is_active', true)
+                ->where('deadline', '>=', now())
+                ->first();
+
+            // Simpan ke session agar tetap ada saat redirect balik setelah validasi gagal
+            if ($requirement) {
+                session(['requirement_id' => $requirement->id]);
+            }
         }
 
-        // Cek apakah user memiliki pendaftaran sebelumnya
-        $pendaftaran = PendaftaranMagang::with('anggota')
-                        ->where('user_id', $user->id)
-                        ->latest()
-                        ->first();
+        // Fallback: kalau tidak ada requirement_id di URL, ambil yang aktif pertama
+        if (!$requirement) {
+            $requirement = InternshipRequirement::where('is_active', true)
+                ->where('deadline', '>=', now())
+                ->orderBy('deadline', 'asc')
+                ->first();
+        }
 
-        return view('user.pendaftaran', compact('pendaftaran', 'universitas'));
+        return view('user.pendaftaran', compact('pendaftaran', 'universitas', 'requirement'));
     }
 
-    // Menyimpan data pendaftaran baru
+    /**
+     * Menyimpan pendaftaran baru — requirement_id wajib ada di request.
+     */
     public function store(Request $request)
     {
-        // Tambahkan logging untuk debug
-        Log::info('Data jurusan dalam request:', ['jurusan' => $request->jurusan ?? 'Tidak ada data jurusan']);
-        
-        // Cek apakah pendaftaran sedang ditutup
+        // ── Cek setting pendaftaran ───────────────────────────────────
         $setting = Setting::first();
         if (!$setting || !$setting->status_pendaftaran) {
             return redirect()->back()->with('error', 'Pendaftaran saat ini sedang ditutup.');
         }
 
-        // Cek status pendaftaran terakhir user
+        // ── Validasi requirement ──────────────────────────────────────
+        $requirementId = $request->input('requirement_id');
+        $requirement = InternshipRequirement::where('id', $requirementId)
+            ->where('is_active', true)
+            ->where('deadline', '>=', now())
+            ->first();
+
+        if (!$requirement) {
+            return redirect()->back()->with('error', 'Lowongan tidak ditemukan atau sudah ditutup.');
+        }
+
+        // Cek kuota
+        $terisi = $requirement->pendaftaranMagang()->count();
+        if ($terisi >= $requirement->quota) {
+            return redirect()->back()->with('error', 'Maaf, kuota lowongan ini sudah penuh.');
+        }
+
+        // ── Cek pendaftaran existing user ─────────────────────────────
         $pendaftaranLama = PendaftaranMagang::where('user_id', Auth::id())->latest()->first();
 
         if ($pendaftaranLama) {
-            if ($pendaftaranLama->status == 'pending') {
-                return redirect()->back()->with('error', 'Anda sudah mendaftar dan masih dalam status pending.');
-            } elseif ($pendaftaranLama->status == 'diterima') {
-                return redirect()->back()->with('error', 'Anda sudah diterima, tidak bisa mendaftar lagi.');
-            } elseif ($pendaftaranLama->status == 'ditolak') {
-                // Hapus pendaftaran lama jika user mencoba mendaftar ulang
+            if ($pendaftaranLama->status === 'pending') {
+                return redirect()->back()->with('error', 'Anda sudah memiliki pendaftaran yang sedang diproses.');
+            }
+            if ($pendaftaranLama->status === 'diterima') {
+                return redirect()->back()->with('error', 'Anda sudah diterima di program magang, tidak dapat mendaftar ulang.');
+            }
+            // Jika ditolak, hapus lama agar bisa daftar ulang
+            if ($pendaftaranLama->status === 'ditolak') {
                 $pendaftaranLama->delete();
             }
         }
 
-        // Validasi input
+        // ── Validasi input ────────────────────────────────────────────
         $request->validate([
-            'asal_kampus' => 'required|string',
-            'tanggal_mulai' => 'required|date',
-            'tanggal_selesai' => 'required|date|after:tanggal_mulai',
-            'surat_pengantar' => 'required|file|mimes:pdf|max:2048',
-            'nama_anggota.*' => 'nullable|string|max:255',
-            'nim_anggota.*' => 'nullable|string|max:50',
-            'jurusan.*' => 'required|string|max:255', // Jurusan wajib diisi
-            'email_anggota.*' => 'nullable|email|max:255',
-            'no_hp_anggota.*' => 'nullable|string|min:10|max:15',
+            'requirement_id' => 'required|exists:internship_requirements,id',
+            'asal_kampus' => 'required|string|max:255',
+            'jurusan' => 'nullable|string|max:255',
+            'surat_pengantar' => 'nullable|file|mimes:pdf|max:2048', // 2MB
+            'cv' => 'required|file|mimes:pdf|max:2048', // Wajib, 2MB
+            'transkrip_nilai' => 'required|file|mimes:pdf|max:2048', // Wajib, 2MB
+        ], [
+            'requirement_id.exists' => 'Lowongan tidak valid.',
+            'asal_kampus.required' => 'Asal kampus wajib diisi.',
+            'cv.required' => 'CV wajib diunggah.',
+            'cv.mimes' => 'CV harus berformat PDF.',
+            'cv.max' => 'Ukuran CV maksimal 2 MB.',
+            'transkrip_nilai.required' => 'Transkrip nilai wajib diunggah.',
+            'transkrip_nilai.mimes' => 'Transkrip nilai harus berformat PDF.',
+            'transkrip_nilai.max' => 'Ukuran transkrip nilai maksimal 2 MB.',
+            'surat_pengantar.mimes' => 'Surat pengantar harus berformat PDF.',
+            'surat_pengantar.max' => 'Ukuran surat pengantar maksimal 2 MB.',
         ]);
 
-        // Bersihkan input asal kampus
+        // ── Bersihkan & simpan kampus ─────────────────────────────────
         $kampus = trim(preg_replace('/[\r\n\t\s]+/', ' ', $request->input('asal_kampus')));
-        
-        // Cek apakah asal kampus perlu disimpan ke database
-        $existingUniversitas = Universitas::whereRaw('LOWER(nama_universitas) = ?', [strtolower($kampus)])->first();
-        
-        if (!$existingUniversitas) {
-            // Simpan asal kampus baru ke database
-            Universitas::create(['nama_universitas' => $kampus]);
+        Universitas::firstOrCreate(
+            ['nama_universitas' => strtolower($kampus)],
+            ['nama_universitas' => $kampus]
+        );
+
+        // ── Upload file ───────────────────────────────────────────────
+        // CV (Wajib)
+        $cvPath = $request->file('cv')->store('cv', 'public');
+
+        // Transkrip Nilai (Wajib)
+        $transkripPath = $request->file('transkrip_nilai')->store('transkrip', 'public');
+
+        // Surat Pengantar (Opsional)
+        $suratPath = null;
+        if ($request->hasFile('surat_pengantar')) {
+            $suratPath = $request->file('surat_pengantar')->store('surat_pengantar', 'public');
         }
 
-        // Upload file surat pengantar
-        $suratPath = $request->file('surat_pengantar')->store('surat_pengantar', 'public');
-
-        // Simpan data pendaftaran utama
+        // ── Simpan pendaftaran — COPY tanggal dari requirement ─────────
         $pendaftaran = PendaftaranMagang::create([
             'user_id' => Auth::id(),
+            'requirement_id' => $requirement->id,
             'asal_kampus' => $kampus,
-            'jurusan' => 'Lihat di data anggota', // Placeholder jurusan
-            'tanggal_mulai' => $request->tanggal_mulai,
-            'tanggal_selesai' => $request->tanggal_selesai,
+            'jurusan' => $request->input('jurusan') ?? '-',
+            'tanggal_mulai' => $requirement->tanggal_mulai,
+            'tanggal_selesai' => $requirement->tanggal_selesai,
             'surat_pengantar' => $suratPath,
+            'cv' => $cvPath,
+            'transkrip_nilai' => $transkripPath,
             'status' => 'pending',
         ]);
 
-        // Simpan data anggota jika ada
-        if ($request->has('nama_anggota')) {
-            $anggotaCount = 0;
-            
-            foreach ($request->nama_anggota as $key => $nama) {
-                if (!empty(trim($nama))) { // Pastikan tidak menyimpan input kosong
-                    // Log untuk debug
-                    Log::info('Menyimpan data anggota:', [
-                        'nama' => trim($nama),
-                        'nim' => $request->nim_anggota[$key] ?? null,
-                        'jurusan' => $request->jurusan[$key] ?? null,
-                        'email' => $request->email_anggota[$key] ?? null,
-                        'no_hp' => $request->no_hp_anggota[$key] ?? null
-                    ]);
-                    
-                    $anggota = AnggotaMagang::create([
-                        'pendaftaran_id' => $pendaftaran->id,
-                        'nama_anggota' => trim($nama),
-                        'nim_anggota' => $request->nim_anggota[$key] ?? null,
-                        'jurusan' => $request->jurusan[$key], // Pastikan jurusan disimpan
-                        'email_anggota' => $request->email_anggota[$key] ?? null,
-                        'no_hp_anggota' => $request->no_hp_anggota[$key] ?? null,
-                    ]);
-                    $anggotaCount++;
-                }
-            }
+        Log::info("Pendaftaran baru: user={$pendaftaran->user_id}, requirement={$requirement->id} ({$requirement->posisi}), pendaftaran={$pendaftaran->id}");
 
-            // Log jumlah anggota
-            Log::info('Pendaftaran ID: ' . $pendaftaran->id . ' - Jumlah anggota: ' . $anggotaCount);
-        }
+        // Hapus session requirement_id setelah berhasil
+        session()->forget('requirement_id');
 
-        return redirect()->route('pendaftaran')->with('success', 'Pendaftaran berhasil dikirim!');
+        return redirect()->route('pendaftaran')->with('success', 'Pendaftaran berhasil dikirim! Tim kami akan segera memverifikasi.');
     }
 
-    // Membatalkan pendaftaran
+    // ─────────────────────────────────────────────────────────────────
+    // Batalkan pendaftaran
+    // ─────────────────────────────────────────────────────────────────
     public function batalkanPendaftaran($id)
     {
         try {
             $pendaftaran = PendaftaranMagang::findOrFail($id);
-            
-            // Periksa apakah pendaftaran milik user yang sedang login
-            if ($pendaftaran->user_id != Auth::id()) {
+
+            if ($pendaftaran->user_id !== Auth::id()) {
                 return redirect()->back()->with('error', 'Anda tidak memiliki akses untuk membatalkan pendaftaran ini.');
             }
-            
-            // Periksa apakah status pendaftaran masih pending
-            if ($pendaftaran->status != 'pending') {
-                return redirect()->back()->with('error', 'Hanya pendaftaran dengan status menunggu yang dapat dibatalkan.');
+            if ($pendaftaran->status !== 'pending') {
+                return redirect()->back()->with('error', 'Hanya pendaftaran berstatus menunggu yang dapat dibatalkan.');
             }
-            
-            // Hapus pendaftaran
+
+            // Hapus file-file terkait
+            if ($pendaftaran->surat_pengantar && Storage::disk('public')->exists($pendaftaran->surat_pengantar)) {
+                Storage::disk('public')->delete($pendaftaran->surat_pengantar);
+            }
+            if ($pendaftaran->cv && Storage::disk('public')->exists($pendaftaran->cv)) {
+                Storage::disk('public')->delete($pendaftaran->cv);
+            }
+            if ($pendaftaran->transkrip_nilai && Storage::disk('public')->exists($pendaftaran->transkrip_nilai)) {
+                Storage::disk('public')->delete($pendaftaran->transkrip_nilai);
+            }
+
             $pendaftaran->delete();
-            
-            return redirect()->route('pendaftaran')->with('success', 'Pendaftaran magang berhasil dibatalkan.');
+
+            return redirect()->route('pendaftaran')->with('success', 'Pendaftaran berhasil dibatalkan.');
         } catch (\Exception $e) {
-            Log::error('Error saat membatalkan pendaftaran: ' . $e->getMessage());
+            Log::error('batalkanPendaftaran: ' . $e->getMessage());
             return redirect()->back()->with('error', 'Terjadi kesalahan saat membatalkan pendaftaran.');
         }
     }
 
-    // Method untuk menghapus pendaftaran yang ditolak dan redirect ke form baru
+    // ─────────────────────────────────────────────────────────────────
+    // Hapus pendaftaran yang ditolak
+    // ─────────────────────────────────────────────────────────────────
     public function hapusPendaftaran($id)
     {
         try {
             $pendaftaran = PendaftaranMagang::findOrFail($id);
-            
-            // Periksa apakah pendaftaran milik user yang sedang login
-            if ($pendaftaran->user_id != Auth::id()) {
-                return redirect()->back()->with('error', 'Anda tidak memiliki akses untuk menghapus pendaftaran ini.');
+
+            if ($pendaftaran->user_id !== Auth::id()) {
+                return redirect()->back()->with('error', 'Akses ditolak.');
             }
-            
-            // Periksa apakah status pendaftaran ditolak
-            if ($pendaftaran->status != 'ditolak') {
-                return redirect()->back()->with('error', 'Hanya pendaftaran dengan status ditolak yang dapat dihapus.');
+            if ($pendaftaran->status !== 'ditolak') {
+                return redirect()->back()->with('error', 'Hanya pendaftaran yang ditolak yang dapat dihapus.');
             }
-            
-            // Hapus pendaftaran
+
+            // Hapus file-file terkait
+            if ($pendaftaran->surat_pengantar && Storage::disk('public')->exists($pendaftaran->surat_pengantar)) {
+                Storage::disk('public')->delete($pendaftaran->surat_pengantar);
+            }
+            if ($pendaftaran->cv && Storage::disk('public')->exists($pendaftaran->cv)) {
+                Storage::disk('public')->delete($pendaftaran->cv);
+            }
+            if ($pendaftaran->transkrip_nilai && Storage::disk('public')->exists($pendaftaran->transkrip_nilai)) {
+                Storage::disk('public')->delete($pendaftaran->transkrip_nilai);
+            }
+
             $pendaftaran->delete();
-            
-            // Redirect ke halaman form pendaftaran baru
-            return redirect()->route('pendaftaran')->with('success', 'Data pendaftaran yang ditolak berhasil dihapus. Silakan melengkapi form pendaftaran baru.');
+
+            return redirect()->route('pendaftaran')->with('success', 'Data pendaftaran dihapus. Silakan mendaftar ulang.');
         } catch (\Exception $e) {
-            Log::error('Error saat menghapus pendaftaran: ' . $e->getMessage());
+            Log::error('hapusPendaftaran: ' . $e->getMessage());
             return redirect()->back()->with('error', 'Terjadi kesalahan saat menghapus pendaftaran.');
         }
     }
 
-    // Mencetak bukti pendaftaran
+    // ─────────────────────────────────────────────────────────────────
+    // Cetak bukti pendaftaran
+    // ─────────────────────────────────────────────────────────────────
     public function cetakBukti($id)
     {
         try {
-            $pendaftaran = PendaftaranMagang::with('anggota')->findOrFail($id);
-            
-            // Periksa apakah pendaftaran milik user yang sedang login
-            if ($pendaftaran->user_id != Auth::id()) {
-                return redirect()->back()->with('error', 'Anda tidak memiliki akses untuk mencetak bukti pendaftaran ini.');
+            $pendaftaran = PendaftaranMagang::with(['requirement'])->findOrFail($id);
+
+            if ($pendaftaran->user_id !== Auth::id()) {
+                return redirect()->back()->with('error', 'Akses ditolak.');
             }
-            
+
             return view('user.cetak-bukti', compact('pendaftaran'));
         } catch (\Exception $e) {
-            Log::error('Error saat mencetak bukti: ' . $e->getMessage());
-            return redirect()->back()->with('error', 'Terjadi kesalahan saat mencetak bukti pendaftaran.');
+            Log::error('cetakBukti: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Terjadi kesalahan saat mencetak bukti.');
         }
     }
 
-    // Melihat PDF
+    // ─────────────────────────────────────────────────────────────────
+    // View PDF surat pengantar
+    // ─────────────────────────────────────────────────────────────────
     public function viewPdf($encryptedId)
     {
         try {
             $id = Crypt::decryptString($encryptedId);
             $pendaftaran = PendaftaranMagang::findOrFail($id);
-            
-            // Pastikan hanya pemilik pendaftaran yang bisa melihat
-            if ($pendaftaran->user_id != Auth::id()) {
-                abort(403, 'Unauthorized access');
+
+            if ($pendaftaran->user_id !== Auth::id()) {
+                abort(403);
             }
-        
+
+            // Cek file surat pengantar
+            if (!$pendaftaran->surat_pengantar) {
+                abort(404, 'File tidak ditemukan.');
+            }
+
             $path = storage_path('app/public/' . $pendaftaran->surat_pengantar);
-            
-            // Periksa apakah file ada
-            if (!file_exists($path)) {
-                abort(404, 'File not found');
-            }
-        
-            return response()->file($path, [
-                'Content-Type' => 'application/pdf'
-            ]);
+            if (!file_exists($path))
+                abort(404);
+
+            return response()->file($path, ['Content-Type' => 'application/pdf']);
         } catch (\Exception $e) {
-            Log::error('Error saat melihat PDF: ' . $e->getMessage());
-            abort(404, 'File tidak ditemukan atau tidak dapat diakses');
+            Log::error('viewPdf: ' . $e->getMessage());
+            abort(404, 'File tidak ditemukan.');
         }
     }
 
-    // Mencetak data pendaftaran (untuk admin)
+    // ─────────────────────────────────────────────────────────────────
+    // Print (admin)
+    // ─────────────────────────────────────────────────────────────────
     public function print($id)
     {
         try {
-            $pendaftaran = PendaftaranMagang::with('anggota', 'user')->findOrFail($id);
-            
-            // Tidak perlu pengecekan user_id karena ini diakses oleh admin
-            // Tapi bisa ditambahkan pengecekan role admin jika diperlukan
-            // if (!Auth::user()->isAdmin()) {
-            //     return redirect()->back()->with('error', 'Anda tidak memiliki akses untuk mencetak data pendaftaran ini.');
-            // }
-            
+            $pendaftaran = PendaftaranMagang::with(['user', 'requirement'])->findOrFail($id);
             return view('admin.cetak-pendaftaran', compact('pendaftaran'));
         } catch (\Exception $e) {
-            Log::error('Error saat mencetak data: ' . $e->getMessage());
-            return redirect()->back()->with('error', 'Terjadi kesalahan saat mencetak data pendaftaran.');
+            Log::error('print: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Terjadi kesalahan saat mencetak data.');
         }
     }
 
-    // Mencetak data pendaftaran bulanan (untuk admin)
+    // ─────────────────────────────────────────────────────────────────
+    // Print bulanan (admin)
+    // ─────────────────────────────────────────────────────────────────
     public function printMonthly($year, $month)
     {
         try {
-            // Ambil pendaftaran yang tanggal_mulai atau tanggal_selesai berada di bulan dan tahun yang dipilih
-            $pendaftaranMagangs = PendaftaranMagang::with('anggota', 'user')
-                ->where(function ($query) use ($year, $month) {
-                    $query->whereYear('tanggal_mulai', $year)
-                          ->whereMonth('tanggal_mulai', $month);
+            $pendaftaranMagangs = PendaftaranMagang::with(['user', 'requirement'])
+                ->where(function ($q) use ($year, $month) {
+                    $q->whereYear('tanggal_mulai', $year)->whereMonth('tanggal_mulai', $month);
                 })
-                ->orWhere(function ($query) use ($year, $month) {
-                    $query->whereYear('tanggal_selesai', $year)
-                          ->whereMonth('tanggal_selesai', $month);
+                ->orWhere(function ($q) use ($year, $month) {
+                    $q->whereYear('tanggal_selesai', $year)->whereMonth('tanggal_selesai', $month);
                 })
                 ->get();
 
             return view('admin.cetak-pendaftaran-bulanan', compact('pendaftaranMagangs', 'year', 'month'));
         } catch (\Exception $e) {
-            Log::error('Error saat mencetak data bulanan: ' . $e->getMessage());
-            return redirect()->back()->with('error', 'Terjadi kesalahan saat mencetak data pendaftaran bulanan.');
+            Log::error('printMonthly: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Terjadi kesalahan saat mencetak data bulanan.');
         }
+    }
+
+    /**
+     * Menampilkan riwayat pendaftaran (lowongan magang + pengajuan magang)
+     */
+    public function riwayat()
+    {
+        // Ambil semua pendaftaran magang (lowongan resmi)
+        $pendaftaranMagang = PendaftaranMagang::with(['requirement'])
+            ->where('user_id', Auth::id())
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        // Ambil semua pengajuan magang (mandiri)
+        $pengajuanMagang = \App\Models\PengajuanMagang::with([])
+            ->where('user_id', Auth::id())
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        // Gabungkan dan urutkan berdasarkan created_at
+        $riwayat = collect();
+
+        foreach ($pendaftaranMagang as $item) {
+            $riwayat->push([
+                'id' => $item->id,
+                'type' => 'lowongan',
+                'title' => $item->requirement->posisi ?? 'Program Magang',
+                'location' => $item->requirement->location ?? $item->asal_kampus,
+                'tanggal_mulai' => $item->tanggal_mulai,
+                'tanggal_selesai' => $item->tanggal_selesai,
+                'status' => $item->status,
+                'created_at' => $item->created_at,
+                'icon' => 'briefcase',
+                'icon_color' => 'blue',
+                'detail_url' => route('user.pendaftaran'),
+            ]);
+        }
+
+        foreach ($pengajuanMagang as $item) {
+            $riwayat->push([
+                'id' => $item->id,
+                'type' => 'pengajuan',
+                'title' => 'Pengajuan Magang Mandiri',
+                'location' => $item->asal_kampus,
+                'tanggal_mulai' => $item->tanggal_mulai,
+                'tanggal_selesai' => $item->tanggal_selesai,
+                'status' => $item->status,
+                'created_at' => $item->created_at,
+                'icon' => 'file-text',
+                'icon_color' => 'purple',
+                'detail_url' => route('user.pengajuan'),
+            ]);
+        }
+
+        // Urutkan berdasarkan created_at terbaru
+        $riwayat = $riwayat->sortByDesc('created_at')->values();
+
+        return view('user.riwayat', compact('riwayat'));
     }
 }

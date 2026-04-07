@@ -12,11 +12,33 @@
   /**
    * Apply .scrolled class to the body as the page is scrolled down
    */
+  let lastScroll = 0;
+  const header = document.querySelector('#header');
+  const headerHeight = header.offsetHeight;
+  const body = document.body;
+
   function toggleScrolled() {
-    const selectBody = document.querySelector('body');
-    const selectHeader = document.querySelector('#header');
-    if (!selectHeader.classList.contains('scroll-up-sticky') && !selectHeader.classList.contains('sticky-top') && !selectHeader.classList.contains('fixed-top')) return;
-    window.scrollY > 100 ? selectBody.classList.add('scrolled') : selectBody.classList.remove('scrolled');
+    const currentScroll = window.pageYOffset;
+    
+    // Add scrolled class when scrolling down past header
+    if (currentScroll > 100) {
+      body.classList.add('scrolled');
+      
+      // Add scroll direction classes
+      if (currentScroll > lastScroll && currentScroll > headerHeight) {
+        // Scrolling down
+        body.classList.add('scroll-down');
+        body.classList.remove('scroll-up');
+      } else if (currentScroll < lastScroll) {
+        // Scrolling up
+        body.classList.add('scroll-up');
+        body.classList.remove('scroll-down');
+      }
+    } else {
+      body.classList.remove('scrolled', 'scroll-up', 'scroll-down');
+    }
+    
+    lastScroll = currentScroll;
   }
 
   document.addEventListener('scroll', toggleScrolled);
@@ -181,5 +203,24 @@
   }
   window.addEventListener('load', navmenuScrollspy);
   document.addEventListener('scroll', navmenuScrollspy);
+
+  /**
+ * User Dropdown Toggle for Mobile
+ */
+document.addEventListener('DOMContentLoaded', function() {
+  const userDropdownToggle = document.querySelector('.user-dropdown-toggle');
+  const userDropdown = document.querySelector('.user-dropdown');
+  
+  if (userDropdownToggle) {
+    userDropdownToggle.addEventListener('click', function(e) {
+      e.preventDefault();
+      
+      // Only for mobile
+      if (window.innerWidth < 1200) {
+        userDropdown.classList.toggle('active');
+      }
+    });
+  }
+});
 
 })();

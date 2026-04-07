@@ -12,16 +12,19 @@ class AnggotaMagang extends Model
     protected $table = 'anggota_pendaftaran';
 
     protected $fillable = [
-        'pendaftaran_id',
+        'pengajuan_id',  // PERBAIKAN: dari pendaftaran_id menjadi pengajuan_id
         'nama_anggota',
         'nim_anggota',
         'jurusan',
+        'jurusan_anggota',
         'email_anggota',
         'no_hp_anggota',
+        'urutan',
     ];
 
-    public function anggota()
+    // Relasi ke PengajuanMagang
+    public function pengajuan()
     {
-        return $this->belongsTo(PendaftaranMagang::class, 'pendaftaran_id');
+        return $this->belongsTo(PengajuanMagang::class, 'pengajuan_id', 'id');
     }
 }

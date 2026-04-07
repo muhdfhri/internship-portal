@@ -71,7 +71,7 @@ body {
 }
 
 a {
-  color: var(--accent-color);
+  color: #18BD93;
   text-decoration: none;
   transition: 0.3s;
 }
@@ -100,14 +100,16 @@ h6 {
   --heading-color: #ffffff;
   color: var(--default-color);
   background: linear-gradient(135deg, var(--imigrasi-navy) 0%, var(--imigrasi-blue) 50%, var(--imigrasi-light-blue) 100%);
-  padding: 15px 0;
-  transition: all 0.5s;
+  padding: 8px 0;
+  transition: all 0.3s ease-in-out;
+  transform: translateY(0);
   z-index: 997;
   position: fixed;
   width: 100%;
   top: 0;
   box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-  overflow: hidden;
+  /* PERUBAHAN: ubah overflow menjadi visible */
+  overflow: visible !important; /* ⬅️ Ini penting untuk dropdown */
 }
 
 .header::before {
@@ -119,8 +121,14 @@ h6 {
   height: 200%;
   background: radial-gradient(circle, rgba(26,204,141,0.15) 0%, transparent 70%);
   pointer-events: none;
-  z-index: 1;
+  z-index: 1; /* Pastikan di bawah konten */
 }
+
+.header .dropdown-container {
+  position: relative !important;
+  overflow: visible !important;
+}
+
 
 .header .logo {
   line-height: 1;
@@ -155,7 +163,37 @@ h6 {
 
 /* Ensure body doesn't overlap header */
 body {
-  padding-top: 90px;
+  padding-top: 80px;
+  transition: padding-top 0.3s ease-in-out;
+}
+
+/* Scrolled state */
+body.scrolled {
+  padding-top: 60px;
+}
+
+.scrolled .header {
+  padding: 5px 0;
+  background: rgba(0, 57, 116, 0.95) !important;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  transform: translateY(-10px);
+  animation: slideDown 0.3s ease-in-out forwards;
+}
+
+@keyframes slideDown {
+  to {
+    transform: translateY(0);
+  }
+}
+
+.scrolled .logo img {
+  max-height: 45px;
+  transition: all 0.3s ease-in-out;
+}
+
+.scrolled .navmenu > ul > li {
+  padding: 8px 10px;
 }
 
 /* Global Header on Scroll */
@@ -171,7 +209,7 @@ body {
   .navmenu {
     padding: 0;
     position: relative;
-    z-index: 2;
+    z-index: 10001;
   }
 
   .navmenu ul {
@@ -180,6 +218,7 @@ body {
     display: flex;
     list-style: none;
     align-items: center;
+    overflow: visible;
   }
 
   .navmenu li {
@@ -197,7 +236,7 @@ body {
 
   .navmenu a,
   .navmenu a:focus {
-    color: color-mix(in srgb, var(--nav-color), transparent 20%);
+    color: #ffffff !important;
     font-size: 15px;
     padding: 0 2px;
     font-family: var(--nav-font);
@@ -210,6 +249,7 @@ body {
     position: relative;
   }
 
+  /* Garis bawah active/hover */
   .navmenu>ul>li>a:before {
     content: "";
     position: absolute;
@@ -232,14 +272,225 @@ body {
   .navmenu li:hover>a,
   .navmenu .active,
   .navmenu .active:focus {
-    color: var(--nav-color);
+    color: #ffffff !important;
+  }
+
+  /* ⬅️ PENTING: User Dropdown Container */
+  .navmenu .user-dropdown {
+    position: relative;
+    z-index: 10002; /* Lebih tinggi dari navmenu */
+  }
+
+  /* User Dropdown Styles - Desktop */
+  .navmenu .user-dropdown > a {
+    color: #ffffff !important;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px; /* ⬅️ Lebih rounded */
+    padding: 8px 15px !important;
+    transition: all 0.3s ease;
+    display: flex !important; /* ⬅️ Tambahkan ini */
+    gap: 6px; /* ⬅️ Spacing antar elemen */
+  }
+
+  .navmenu .user-dropdown > a:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.4);
+  }
+
+  .navmenu .user-dropdown > a:before {
+    display: none !important; /* Hapus garis bawah untuk dropdown */
+  }
+
+  .navmenu .user-dropdown > a i.bi-person-circle {
+    font-size: 1.3rem; /* ⬅️ Lebih besar */
+  }
+
+  .navmenu .user-dropdown > a i.bi-chevron-down {
+    font-size: 0.75rem;
+    transition: transform 0.3s ease;
+  }
+
+  .navmenu .user-dropdown:hover > a i.bi-chevron-down {
+    transform: rotate(180deg);
+  }
+
+  /* ⬅️ Dropdown Content */
+  .user-dropdown-content {
+    display: none;
+    position: absolute !important; /* ⬅️ Tambahkan !important */
+    right: 0;
+    top: calc(100% + 15px);
+    background-color: #ffffff;
+    min-width: 240px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    z-index: 99999 !important; /* ⬅️ Tambahkan !important */
+    border-radius: 10px;
+    overflow: visible; /* ⬅️ Ubah dari hidden ke visible untuk arrow */
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    animation: dropdownFadeIn 0.25s ease-out;
+  }
+
+  /* ⬅️ Arrow pointer di atas dropdown */
+  .user-dropdown-content::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    right: 20px;
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-bottom: 8px solid #ffffff;
+    filter: drop-shadow(0 -2px 2px rgba(0,0,0,0.05));
+  }
+
+  @keyframes dropdownFadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(-15px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .user-dropdown:hover .user-dropdown-content {
+    display: block;
+  }
+
+  /* ⬅️ Dropdown Header */
+  .user-dropdown-header {
+    padding: 15px 18px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-bottom: 1px solid #dee2e6;
+  }
+
+  .user-dropdown-header p {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #6c757d;
+    font-weight: 500;
+  }
+
+  .user-dropdown-header strong {
+    display: block;
+    color: #212529;
+    font-size: 1rem;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  /* ⬅️ Dropdown Items */
+  .user-dropdown-item {
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px; /* ⬅️ Spacing antar icon dan text */
+    color: #495057 !important;
+    text-decoration: none;
+    transition: all 0.25s ease;
+    font-size: 0.9rem;
+    font-family: var(--nav-font);
+    font-weight: 500;
+    background: #ffffff;
+  }
+
+  .user-dropdown-item:before {
+    display: none !important; /* Hapus garis bawah */
+  }
+
+  .user-dropdown-item i {
+    font-size: 1.1rem;
+    width: 20px;
+    text-align: center;
+    color: #6c757d;
+    transition: all 0.25s ease;
+  }
+
+  .user-dropdown-item:hover {
+    background: linear-gradient(90deg, #f8f9fa 0%, #ffffff 100%);
+    color: var(--imigrasi-blue) !important;
+    padding-left: 22px; /* ⬅️ Slide effect */
+  }
+
+  .user-dropdown-item:hover i {
+    color: var(--imigrasi-blue);
+    transform: scale(1.1);
+  }
+
+  .user-dropdown-item.text-danger {
+    color: #dc3545 !important;
+  }
+
+  .user-dropdown-item.text-danger i {
+    color: #dc3545;
+  }
+
+  .user-dropdown-item.text-danger:hover {
+    background: linear-gradient(90deg, #fff5f5 0%, #ffffff 100%);
+    color: #c82333 !important;
+  }
+
+  .user-dropdown-item.text-danger:hover i {
+    color: #c82333;
+  }
+
+  .user-dropdown-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, #dee2e6 50%, transparent 100%);
+    margin: 0;
+  }
+
+  /* Button Styles */
+  .btn-login {
+    background: var(--imigrasi-blue);
+    color: white !important;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    font-weight: 500;
+  }
+
+  .btn-login:hover {
+    background: var(--imigrasi-dark-blue);
+    color: white !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 100, 200, 0.3);
+  }
+
+  .btn-login:before {
+    display: none !important; /* Hapus garis bawah */
+  }
+
+  .btn-register {
+    background: white;
+    color: var(--imigrasi-blue) !important;
+    border: 2px solid var(--imigrasi-blue);
+    padding: 8px 20px;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    font-weight: 500;
+  }
+
+  .btn-register:hover {
+    background: var(--imigrasi-blue);
+    color: white !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 100, 200, 0.3);
+  }
+
+  .btn-register:before {
+    display: none !important; /* Hapus garis bawah */
   }
 }
 
 /* Mobile Navigation */
 @media (max-width: 1199px) {
   .mobile-nav-toggle {
-    color: var(--nav-color);
+    color: #ffffff !important;
     font-size: 28px;
     line-height: 0;
     margin-right: 10px;
@@ -270,7 +521,7 @@ body {
 
   .navmenu a,
   .navmenu a:focus {
-    color: var(--nav-dropdown-color);
+    color: #ffffff !important;
     padding: 10px 20px;
     font-family: var(--nav-font);
     font-size: 16px;
@@ -281,6 +532,106 @@ body {
     white-space: nowrap;
     transition: 0.3s;
   }
+
+  /* User Dropdown - Mobile */
+  .navmenu .user-dropdown > a {
+    padding: 12px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .navmenu .user-dropdown > a i.bi-person-circle {
+    font-size: 1.2rem;
+    margin-right: 8px;
+  }
+
+  .navmenu .user-dropdown > a i.bi-chevron-down {
+    font-size: 0.8rem;
+    margin-left: auto;
+    transition: transform 0.3s ease;
+  }
+
+  .user-dropdown.active > a i.bi-chevron-down {
+    transform: rotate(180deg);
+  }
+
+  .user-dropdown-content {
+    display: none;
+    position: static;
+    box-shadow: none;
+    border: none;
+    border-radius: 0;
+    background: rgba(0, 0, 0, 0.1);
+    margin: 0;
+    padding: 0;
+  }
+
+  .user-dropdown.active .user-dropdown-content {
+    display: block;
+  }
+
+  .user-dropdown-header {
+    padding: 10px 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .user-dropdown-header p {
+    margin: 0;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .user-dropdown-header strong {
+    display: block;
+    color: #ffffff;
+    font-size: 0.9rem;
+    margin-top: 2px;
+  }
+
+  .user-dropdown-item {
+    padding: 12px 20px 12px 40px;
+    color: #ffffff !important;
+    font-size: 0.9rem;
+  }
+
+  .user-dropdown-item i {
+    font-size: 1rem;
+    margin-right: 10px;
+  }
+
+  .user-dropdown-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff !important;
+  }
+
+  .user-dropdown-item.text-danger {
+    color: #ff6b6b !important;
+  }
+
+  .user-dropdown-divider {
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.1);
+    margin: 0;
+  }
+
+  /* Button Styles - Mobile */
+  .btn-login,
+  .btn-register {
+    padding: 10px 20px;
+    text-align: center;
+    width: 100%;
+    margin: 5px 0;
+  }
+}
+
+/* Alert Styles */
+.alert {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  min-width: 300px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
 }
 
 /*--------------------------------------------------------------
@@ -707,6 +1058,473 @@ body {
 .magang-requirements strong {
   font-weight: bold;
   color: var(--imigrasi-light-blue);
+}
+
+/* Section Header Styling */
+.section-header h2 {
+  font-size: 32px;
+  margin-bottom: 10px;
+  position: relative;
+  display: inline-block;
+}
+
+.section-header h2::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 4px;
+  background: linear-gradient(to right, var(--imigrasi-green), var(--imigrasi-light-blue));
+  border-radius: 2px;
+}
+
+.section-header p {
+  font-size: 16px;
+  margin-top: 15px;
+}
+
+/* Styling untuk Timeline Steps */
+.timeline-steps-container {
+  position: relative;
+  padding: 40px 0;
+}
+
+/* Garis penghubung horizontal */
+.timeline-steps-container::before {
+  content: '';
+  position: absolute;
+  top: 100px;
+  left: 10%;
+  right: 10%;
+  height: 4px;
+  background: linear-gradient(to right, 
+    var(--imigrasi-green) 0%, 
+    var(--imigrasi-light-blue) 50%, 
+    var(--imigrasi-blue) 100%);
+  z-index: 1;
+}
+
+.timeline-steps {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  position: relative;
+  z-index: 2;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.timeline-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  padding: 0 15px;
+}
+
+.timeline-step-icon {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: var(--surface-color);
+  border: 4px solid var(--imigrasi-light-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: all 0.4s ease;
+  box-shadow: 0 8px 20px rgba(7, 88, 187, 0.15);
+  z-index: 3;
+}
+
+.timeline-step:hover .timeline-step-icon {
+  transform: scale(1.15);
+  border-width: 5px;
+  box-shadow: 0 12px 30px rgba(7, 88, 187, 0.3);
+}
+
+.timeline-step-icon i {
+  font-size: 40px;
+  color: var(--imigrasi-light-blue);
+  transition: all 0.3s;
+}
+
+.timeline-step:hover .timeline-step-icon i {
+  color: var(--imigrasi-green);
+}
+
+.timeline-step-number {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  width: 36px;
+  height: 36px;
+  background: var(--imigrasi-green);
+  color: var(--contrast-color);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: bold;
+  box-shadow: 0 4px 10px rgba(26, 204, 141, 0.4);
+  border: 3px solid var(--surface-color);
+}
+
+.timeline-step-content {
+  text-align: center;
+  margin-top: 25px;
+  padding: 20px;
+  background: var(--surface-color);
+  border-radius: 12px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+  transition: all 0.3s;
+  border: 2px solid transparent;
+}
+
+.timeline-step:hover .timeline-step-content {
+  border-color: var(--imigrasi-light-blue);
+  transform: translateY(-5px);
+  box-shadow: 0 8px 25px rgba(7, 88, 187, 0.15);
+}
+
+.timeline-step-content h3 {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--imigrasi-light-blue);
+  margin-bottom: 12px;
+}
+
+.timeline-step-content p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #666;
+  margin: 0;
+}
+
+/* Alert styling */
+.timeline-alert {
+  max-width: 700px;
+  margin: 40px auto 0;
+  padding: 30px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #e3f2fd 0%, #f3f9ff 100%);
+  border: 2px solid var(--imigrasi-light-blue);
+  box-shadow: 0 8px 20px rgba(7, 88, 187, 0.1);
+}
+
+.timeline-alert h5 {
+  color: var(--imigrasi-light-blue);
+  font-weight: 700;
+  margin-bottom: 15px;
+}
+
+.timeline-alert p {
+  color: #555;
+  margin-bottom: 10px;
+}
+
+/* Alert Success untuk deadline */
+.alert-success {
+  background: linear-gradient(135deg, #d4edda 0%, #e8f5e9 100%);
+  border: 2px solid var(--imigrasi-green);
+  border-radius: 12px;
+  box-shadow: 0 5px 15px rgba(26, 204, 141, 0.15);
+}
+
+/* Section Header Lowongan */
+.section-header-lowongan h2 {
+  font-size: 28px;
+  line-height: 1.4;
+  margin-bottom: 15px;
+  color: var(--heading-color);
+}
+
+.section-header-lowongan p {
+  font-size: 15px;
+  color: #666;
+  max-width: 800px;
+  margin: 0 auto 25px;
+}
+
+.btn-lihat-lebih {
+  display: inline-block;
+  padding: 10px 28px;
+  background: transparent;
+  color: var(--imigrasi-light-blue);
+  text-decoration: none;
+  border: 2px solid var(--imigrasi-light-blue);
+  border-radius: 25px;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.btn-lihat-lebih:hover {
+  background: var(--imigrasi-light-blue);
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(7, 88, 187, 0.2);
+}
+
+/* Grid Lowongan Magang */
+.lowongan-magang-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 25px;
+}
+
+.lowongan-card {
+  background: var(--surface-color);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  transition: all 0.4s ease;
+  border: 1px solid #e8e8e8;
+  position: relative;
+  cursor: pointer;
+}
+
+.lowongan-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 35px rgba(7, 88, 187, 0.15);
+  border-color: var(--imigrasi-light-blue);
+}
+
+/* Badge Terbaru */
+.badge-terbaru {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: #00d4aa;
+  color: white;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: capitalize;
+  z-index: 2;
+  box-shadow: 0 2px 8px rgba(0, 212, 170, 0.3);
+}
+
+/* Logo Section */
+.lowongan-logo {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  padding: 40px 20px 30px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.logo-circle {
+  width: 90px;
+  height: 90px;
+  background: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+  border: 3px solid var(--imigrasi-light-blue);
+}
+
+.logo-circle i {
+  font-size: 38px;
+  color: var(--imigrasi-light-blue);
+}
+
+/* Content Section */
+.lowongan-content {
+  padding: 20px;
+}
+
+.lowongan-company {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--imigrasi-light-blue), transparent 95%);
+  border-radius: 8px;
+  width: fit-content;
+}
+
+.lowongan-company i {
+  font-size: 16px;
+  color: var(--imigrasi-light-blue);
+}
+
+.lowongan-company span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--imigrasi-blue);
+}
+
+.lowongan-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--heading-color);
+  margin-bottom: 15px;
+  line-height: 1.4;
+  min-height: 48px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.lowongan-details {
+  margin-bottom: 15px;
+}
+
+.detail-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: #666;
+}
+
+.detail-item:last-child {
+  margin-bottom: 0;
+}
+
+.detail-item i {
+  font-size: 14px;
+  color: var(--imigrasi-green);
+  width: 18px;
+}
+
+.lowongan-deadline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);
+  border-radius: 8px;
+  border-left: 3px solid #ff6b6b;
+  margin-top: 15px;
+}
+
+.lowongan-deadline i {
+  font-size: 16px;
+  color: #ff6b6b;
+}
+
+.lowongan-deadline span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #d63031;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1200px) {
+  .lowongan-magang-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+}
+
+@media (max-width: 992px) {
+  .timeline-steps-container::before {
+    display: none;
+  }
+  
+  .timeline-steps {
+    flex-direction: column;
+    gap: 40px;
+  }
+  
+  .timeline-step {
+    padding: 0;
+  }
+  
+  .timeline-step::after {
+    content: '';
+    position: absolute;
+    top: 100px;
+    left: 50%;
+    width: 4px;
+    height: calc(100% + 40px);
+    background: linear-gradient(to bottom, 
+      var(--imigrasi-green) 0%, 
+      var(--imigrasi-light-blue) 50%, 
+      var(--imigrasi-blue) 100%);
+    transform: translateX(-50%);
+    z-index: 1;
+  }
+  
+  .timeline-step:last-child::after {
+    display: none;
+  }
+  
+  .lowongan-magang-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .magang-box {
+    margin-bottom: 30px;
+  }
+  
+  .magang-requirements li {
+    padding: 10px;
+  }
+  
+  .magang-requirements i {
+    width: 40px;
+    height: 40px;
+    font-size: 24px;
+  }
+  
+  .timeline-step-icon {
+    width: 80px;
+    height: 80px;
+  }
+  
+  .timeline-step-icon i {
+    font-size: 32px;
+  }
+  
+  .timeline-step-number {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+  }
+  
+  .lowongan-magang-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  
+  .section-header-lowongan h2 {
+    font-size: 24px;
+  }
+  
+  .section-header-lowongan p {
+    font-size: 14px;
+  }
+  
+  .lowongan-title {
+    font-size: 16px;
+    min-height: auto;
+  }
+  
+  .logo-circle {
+    width: 75px;
+    height: 75px;
+  }
+  
+  .logo-circle i {
+    font-size: 32px;
+  }
 }
 
 /*--------------------------------------------------------------

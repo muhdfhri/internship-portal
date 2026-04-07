@@ -702,8 +702,9 @@ class MagangOverview extends BaseWidget
     {
         $jurusanPopuler = DB::table('pendaftaran_magangs')
             ->join('anggota_pendaftaran', 'pendaftaran_magangs.id', '=', 'anggota_pendaftaran.pendaftaran_id')
-            ->select('pendaftaran_magangs.jurusan', DB::raw('COUNT(anggota_pendaftaran.id) as total'))
-            ->groupBy('pendaftaran_magangs.jurusan')
+            ->select('anggota_pendaftaran.jurusan', DB::raw('COUNT(anggota_pendaftaran.id) as total'))
+            ->whereNotNull('anggota_pendaftaran.jurusan')
+            ->groupBy('anggota_pendaftaran.jurusan')
             ->orderByDesc('total')
             ->limit(3)
             ->get();

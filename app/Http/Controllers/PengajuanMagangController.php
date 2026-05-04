@@ -11,8 +11,10 @@ class PengajuanMagangController extends Controller
 {
     public function create()
     {
+        // Ambil semua status termasuk 'ditolak' agar user bisa melihat keterangan penolakan
         $pengajuan = PengajuanMagang::where('user_id', Auth::id())
-            ->whereIn('status', ['pending', 'disetujui'])
+            ->whereIn('status', ['pending', 'disetujui', 'ditolak'])
+            ->latest()
             ->first();
 
         return view('user.pengajuan', compact('pengajuan'));
@@ -22,26 +24,22 @@ class PengajuanMagangController extends Controller
     {
         $request->validate([
             'asal_kampus' => 'required|string|max:255',
-            'jurusan' => 'nullable|string|max:255',
-            'no_hp' => 'nullable|string|max:20',
+            'jurusan' => 'required|string|max:255',
+            'no_hp' => 'required|string|max:20',
             'tanggal_mulai' => 'required|date|after_or_equal:today',
             'tanggal_selesai' => 'required|date|after_or_equal:tanggal_mulai',
             'deskripsi_tugas' => 'nullable|string',
             'surat_pengantar' => 'required|file|mimes:pdf|max:5120',
-            'cv' => 'nullable|file|mimes:pdf|max:5120',
             'anggota' => 'nullable|array|max:6',
             'anggota.*.nama_anggota' => 'required_with:anggota|string|max:255',
             'anggota.*.jurusan_anggota' => 'required_with:anggota|string|max:255',
         ]);
 
-        // Upload surat pengantar
-        $suratPath = $request->file('surat_pengantar')->store('pengajuan/surat', 'public');
-
-        // Upload CV jika ada
-        $cvPath = null;
-        if ($request->hasFile('cv')) {
-            $cvPath = $request->file('cv')->store('pengajuan/cv', 'public');
-        }
+        // Upload surat pengantar (Sekarang berisi Surat Pengantar + CV Gabungan)
+        $file = $request->file('surat_pengantar');
+        $originalName = $file->getClientOriginalName();
+        $fileName = time() . '_' . str_replace(' ', '_', $originalName);
+        $filePath = $file->storeAs('pengajuan/surat', $fileName, 'public');
 
         $pengajuan = PengajuanMagang::create([
             'user_id' => Auth::id(),
@@ -51,8 +49,8 @@ class PengajuanMagangController extends Controller
             'tanggal_mulai' => $request->tanggal_mulai,
             'tanggal_selesai' => $request->tanggal_selesai,
             'deskripsi_tugas' => $request->deskripsi_tugas,
-            'surat_pengantar' => $suratPath,
-            'cv' => $cvPath,
+            'surat_pengantar' => $filePath,
+            'cv' => $filePath, // Simpan path yang sama untuk CV/Portofolio
             'status' => 'pending',
         ]);
 
@@ -93,5 +91,29 @@ class PengajuanMagangController extends Controller
 
         return redirect()->route('user.pengajuan')
             ->with('success', 'Pengajuan magang berhasil dibatalkan.');
+    }
+
+    /**
+     * Hapus pengajuan yang ditolak agar user dapat mengajukan kembali.
+     */
+    public function hapusPengajuan($id)
+    {
+        $pengajuan = PengajuanMagang::where('id', $id)
+            ->where('user_id', Auth::id())
+            ->where('status', 'ditolak')
+            ->firstOrFail();
+
+        // Hapus file terkait
+        if ($pengajuan->surat_pengantar) {
+            Storage::disk('public')->delete($pengajuan->surat_pengantar);
+        }
+        if ($pengajuan->cv) {
+            Storage::disk('public')->delete($pengajuan->cv);
+        }
+
+        $pengajuan->delete();
+
+        return redirect()->route('user.pengajuan')
+            ->with('success', 'Pengajuan lama telah dihapus. Silakan ajukan kembali.');
     }
 }

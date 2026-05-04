@@ -640,6 +640,18 @@
                         @error('email')<span class="field-error">{{ $message }}</span>@enderror
                     </div>
 
+                    {{-- No HP/WA --}}
+                    <div class="fg">
+                        <label>No. Telepon / WhatsApp</label>
+                        <div class="input-wrap">
+                            <i class="fas fa-phone fi"></i>
+                            <input type="tel" name="no_hp" placeholder="08xxxxxxxxxx" value="{{ old('no_hp') }}"
+                                class="{{ $errors->has('no_hp') ? 'is-invalid' : '' }}"
+                                oninput="this.value = this.value.replace(/[^0-9+]/g, '')">
+                        </div>
+                        @error('no_hp')<span class="field-error">{{ $message }}</span>@enderror
+                    </div>
+
                     {{-- Password & Konfirmasi — side by side on desktop --}}
                     <div class="form-row">
                         <div class="fg">

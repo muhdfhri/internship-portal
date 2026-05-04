@@ -10,6 +10,11 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Storage;
+use Filament\Support\Enums\Alignment;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\PengajuanMagangStatusMail;
+use Filament\Notifications\Notification;
 
 class PengajuanMagangResource extends Resource
 {
@@ -78,22 +83,50 @@ class PengajuanMagangResource extends Resource
                 // Jika ingin tetap ada, pastikan relasi menggunakan 'pengajuan_id' bukan 'pendaftaran_id'
                 // Untuk sementara, kita hapus dulu agar tidak error
 
-                Forms\Components\Section::make('Dokumen Pendukung')
+                Forms\Components\Section::make('Berkas Dokumen (Surat Pengantar & CV)')
                     ->icon('heroicon-o-document-text')
+                    ->description('Dokumen PDF yang diunggah oleh pemohon. Gunakan tombol di bawah pratinjau untuk membuka atau mengunduh file.')
                     ->schema([
-                        Forms\Components\FileUpload::make('surat_pengantar')
-                            ->label('Surat Pengantar')
-                            ->directory('pengajuan/surat')
-                            ->acceptedFileTypes(['application/pdf'])
-                            ->maxSize(5120)
-                            ->required()
-                            ->helperText('Upload surat pengantar dari kampus/institusi (PDF, maks. 5MB)'),
-                        Forms\Components\FileUpload::make('cv')
-                            ->label('CV / Portofolio')
-                            ->directory('pengajuan/cv')
-                            ->acceptedFileTypes(['application/pdf'])
-                            ->maxSize(5120)
-                            ->helperText('Upload CV atau portofolio (PDF, maks. 5MB) - Opsional'),
+                        Forms\Components\Placeholder::make('pdf_preview')
+                            ->label('Pratinjau Dokumen')
+                            ->content(function ($record) {
+                                if (!$record || !$record->surat_pengantar) {
+                                    return new \Illuminate\Support\HtmlString('<div class="p-6 bg-gray-50 border-2 border-dashed border-gray-200 rounded-xl text-center text-gray-400 text-sm">📄 Belum ada file yang diunggah</div>');
+                                }
+
+                                // Gunakan path relatif agar tidak bergantung pada APP_URL / port server
+                                $url = '/storage/' . $record->surat_pengantar;
+                                $filename = basename($record->surat_pengantar);
+
+                                // SVG icons inline agar selalu tampil tanpa dependency JS
+                                $iconExternal = '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>';
+                                $iconDownload = '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>';
+
+                                return new \Illuminate\Support\HtmlString("
+                                    <div class='space-y-3'>
+                                        <div class='flex items-center gap-2 px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-600'>
+                                            <svg xmlns='http://www.w3.org/2000/svg' class='w-4 h-4 text-red-500 flex-shrink-0' fill='none' viewBox='0 0 24 24' stroke='currentColor' stroke-width='2'><path stroke-linecap='round' stroke-linejoin='round' d='M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z'/></svg>
+                                            <span class='font-medium truncate'>{$filename}</span>
+                                        </div>
+                                        <div class='relative rounded-xl overflow-hidden border border-gray-200 shadow-md'>
+                                            <iframe src='{$url}' class='w-full' style='height:900px;' frameborder='0'></iframe>
+                                        </div>
+                                        <div class='flex items-center gap-3 pt-1'>
+                                            <a href='{$url}' target='_blank'
+                                               class='inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-primary-600 hover:bg-primary-500 transition-colors shadow-sm'>
+                                                {$iconExternal}
+                                                Buka di Tab Baru
+                                            </a>
+                                            <a href='{$url}' download='{$filename}'
+                                               class='inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-success-600 hover:bg-success-500 transition-colors shadow-sm'>
+                                                {$iconDownload}
+                                                Unduh File Sekarang
+                                            </a>
+                                        </div>
+                                    </div>
+                                ");
+                            })
+                            ->columnSpanFull(),
                     ])->columns(1),
 
                 Forms\Components\Section::make('Status Pengajuan')
@@ -109,6 +142,11 @@ class PengajuanMagangResource extends Resource
                             ->default('pending')
                             ->required()
                             ->live()
+                            ->afterStateUpdated(function ($state, Forms\Set $set, $record) {
+                                if ($state === 'disetujui' && $record) {
+                                    $set('disetujui_pada', now());
+                                }
+                            })
                             ->helperText('Status pengajuan magang'),
                         Forms\Components\Textarea::make('alasan_penolakan')
                             ->label('Alasan Penolakan')
@@ -121,7 +159,54 @@ class PengajuanMagangResource extends Resource
                             ->native(false)
                             ->displayFormat('d/m/Y H:i')
                             ->visible(fn($get) => $get('status') === 'disetujui')
-                            ->helperText('Otomatis terisi saat menyetujui'),
+                            ->default(now())
+                            ->helperText('Waktu pengajuan ini disetujui'),
+
+                        Forms\Components\Actions::make([
+                            Forms\Components\Actions\Action::make('sendEmailForm')
+                                ->label('Kirim Notifikasi Email')
+                                ->icon('heroicon-o-envelope')
+                                ->color('info')
+                                ->disabled(fn($get) => $get('status') === 'pending')
+                                ->visible(fn($record) => $record !== null)
+                                ->action(function ($record, $data) {
+                                    if (!$record || !$record->user) {
+                                        Notification::make()
+                                            ->title('Gagal')
+                                            ->body('Data user tidak ditemukan.')
+                                            ->danger()
+                                            ->send();
+                                        return;
+                                    }
+
+                                    try {
+                                        // Update status record dengan data terbaru dari form sebelum kirim email
+                                        $record->update([
+                                            'status' => $data['status'],
+                                            'alasan_penolakan' => $data['alasan_penolakan'] ?? null,
+                                            'disetujui_pada' => $data['disetujui_pada'] ?? $record->disetujui_pada,
+                                        ]);
+
+                                        Mail::to($record->user->email)->send(new PengajuanMagangStatusMail($record));
+
+                                        Notification::make()
+                                            ->title('Email Berhasil Dikirim')
+                                            ->body('Notifikasi email telah dikirim ke ' . $record->user->email)
+                                            ->success()
+                                            ->send();
+                                    } catch (\Exception $e) {
+                                        Notification::make()
+                                            ->title('Gagal Mengirim Email')
+                                            ->body('Terjadi kesalahan: ' . $e->getMessage())
+                                            ->danger()
+                                            ->send();
+                                    }
+                                })
+                                ->requiresConfirmation()
+                                ->modalHeading('Kirim Notifikasi')
+                                ->modalDescription('Apakah Anda yakin ingin mengirim email notifikasi status ke pemohon?')
+                                ->modalSubmitActionLabel('Ya, Kirim Email'),
+                        ])->columnSpanFull(),
                     ]),
             ]);
     }
@@ -220,6 +305,8 @@ class PengajuanMagangResource extends Resource
                     ->label('Hapus')
                     ->icon('heroicon-o-trash'),
             ])
+            ->actionsColumnLabel('Aksi')
+            ->actionsAlignment('start')
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),

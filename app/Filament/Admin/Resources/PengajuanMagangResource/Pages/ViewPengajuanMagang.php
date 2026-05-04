@@ -5,6 +5,9 @@ namespace App\Filament\Admin\Resources\PengajuanMagangResource\Pages;
 use App\Filament\Admin\Resources\PengajuanMagangResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ViewRecord;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\PengajuanMagangStatusMail;
+use Filament\Notifications\Notification;
 
 class ViewPengajuanMagang extends ViewRecord
 {

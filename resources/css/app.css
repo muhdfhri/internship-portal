@@ -424,3 +424,10 @@
 @media (min-width: 769px) {
     .hide-desktop { display: none; }
 }
+
+nav a.active {
+    color: #06213E !important;
+    background: rgba(6, 33, 62, 0.08) !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+}

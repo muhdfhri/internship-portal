@@ -269,11 +269,24 @@ body.scrolled {
     width: 25px;
   }
 
-  .navmenu li:hover>a,
-  .navmenu .active,
-  .navmenu .active:focus {
-    color: #ffffff !important;
-  }
+ /* Ganti kode dari baris 254-260 menjadi: */
+.navmenu li:hover>a,
+.navmenu li>a.active,
+.navmenu .active,
+.navmenu .active:focus,
+#header .navmenu .active,
+.navmenu .nav-link.active {
+    color: #06213E !important;
+    background: rgba(6, 33, 62, 0.08) !important;
+    border-radius: 8px !important;
+}
+
+/* Juga tambahkan untuk hover state yang konsisten */
+.navmenu li>a:hover {
+    color: #06213E !important;
+    background: rgba(6, 33, 62, 0.05) !important;
+    border-radius: 8px !important;
+}
 
   /* ⬅️ PENTING: User Dropdown Container */
   .navmenu .user-dropdown {

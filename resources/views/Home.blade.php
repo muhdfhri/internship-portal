@@ -24,20 +24,20 @@
       <div
         class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm text-white/90 text-[11px] font-semibold px-4 py-1.5 rounded-full mb-6 border border-white/20">
         <span class="w-1.5 h-1.5 bg-[#E8C070] rounded-full"></span>
-        Program Magang Resmi
+        Program Magang
       </div>
 
       <!-- Main Heading -->
       <h1
         class="font-heading text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white leading-[1.15] tracking-tight mb-5 drop-shadow-lg">
         Platform Pendaftaran<br>
-        Magang <span class="text-[#E8C070]">Resmi & Terpercaya</span>
+        Magang <span class="text-[#E8C070]">Bersertifikat</span>
       </h1>
 
       <!-- Subheading - Extra Wide -->
       <p class="text-white/70 text-base sm:text-lg max-w-5xl mx-auto leading-relaxed mb-8 drop-shadow px-6">
-        Platform pendaftaran magang resmi untuk mahasiswa.<br>
-        Mudah, cepat, dan terintegrasi.
+        Daftarkan dirimu sekarang untuk mengikuti program magang<br>
+        di Kantor Wilayah Direktorat Jenderal Imigrasi Sumatera Utara
       </p>
 
       <!-- CTA Buttons -->
@@ -60,23 +60,8 @@
         </a>
       </div>
 
-      <!-- Stats - Minimalis -->
-      <div class="flex flex-wrap items-center justify-center gap-8 pt-8 border-t border-white/10 max-w-md mx-auto">
-        <div class="text-center">
-          <div class="text-2xl font-bold text-white drop-shadow">500+</div>
-          <div class="text-[11px] text-white/50 uppercase tracking-wider">Alumni</div>
-        </div>
-        <div class="w-px h-8 bg-white/20"></div>
-        <div class="text-center">
-          <div class="text-2xl font-bold text-white drop-shadow">12+</div>
-          <div class="text-[11px] text-white/50 uppercase tracking-wider">Unit Kerja</div>
-        </div>
-        <div class="w-px h-8 bg-white/20"></div>
-        <div class="text-center">
-          <div class="text-2xl font-bold text-white drop-shadow">98%</div>
-          <div class="text-[11px] text-white/50 uppercase tracking-wider">Kepuasan</div>
-        </div>
-      </div>
+      <!-- STATS MINIMALIS - DIHAPUS SESUAI PERMINTAAN -->
+
     </div>
 
     <!-- Marquee Seamless -->
@@ -84,14 +69,16 @@
       <div class="marquee-wrapper overflow-hidden">
         <div class="marquee-track">
           @php
-            $marqueeItems = [
-              'PENDAFTARAN DIBUKA',
-              'KUOTA TERBATAS',
-              'BATCH OKTOBER 2024',
-              'MAHASISWA AKTIF MINIMAL SEMESTER 5',
-              'PERSYARATAN LENGKAP',
-              'DAFTAR SEKARANG JUGA'
-            ];
+            $marqueeItems = $pengumuman && $pengumuman->count() > 0
+              ? $pengumuman->pluck('judul')->toArray()
+              : [
+                'PENDAFTARAN DIBUKA',
+                'KUOTA TERBATAS',
+                'BATCH OKTOBER 2024',
+                'MAHASISWA AKTIF MINIMAL SEMESTER 5',
+                'PERSYARATAN LENGKAP',
+                'DAFTAR SEKARANG JUGA'
+              ];
           @endphp
 
           @foreach($marqueeItems as $item)
@@ -101,6 +88,7 @@
             </span>
           @endforeach
 
+          {{-- Duplicate for seamless effect --}}
           @foreach($marqueeItems as $item)
             <span class="marquee-item">
               <span class="w-1.5 h-1.5 bg-[#E8C070] rounded-full"></span>
@@ -178,7 +166,39 @@
     </style>
   @endpush
 
-  <!-- About Section -->
+  <section class="py-24 md:py-32" style="background-color: #FAFAFA;">
+    <div class="container mx-auto px-6 max-w-6xl text-center">
+
+      <!-- Heading -->
+      <h2 class="font-heading text-5xl md:text-6xl lg:text-7xl font-bold text-[#0A1F3F] mb-4 leading-tight">
+        Ajukan Magang <span class="text-[#033566] relative inline-block">
+          Mandiri Sekarang!
+          <svg class="absolute -bottom-2 left-0 w-full" viewBox="0 0 200 8" fill="none"
+            xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 4 Q 50 0 100 4 Q 150 8 200 4" stroke="#E8C070" stroke-width="2.5" fill="none"
+              stroke-linecap="round" />
+          </svg>
+        </span>
+      </h2>
+
+      <!-- Description -->
+      <p class="text-[#6B7FA3] text-base max-w-lg mx-auto mb-8 leading-relaxed">
+        Raih kesempatan magang impianmu, Ajukan permohonan magang mandiri dan wujudkan karirmu bersama kami.
+      </p>
+
+      <!-- Buttons -->
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <a href="{{ route('user.pengajuan') }}"
+          class="group inline-flex items-center gap-2 bg-[#033566] text-white font-semibold text-sm px-7 py-3 rounded-full hover:bg-[#03305C] transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5">
+          <span>Ajukan Magang Mandiri</span>
+          <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300"></i>
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- About Section (Alur Pendaftaran) -->
   <section id="about" class="py-24 bg-white">
     <div class="container mx-auto px-6 max-w-6xl">
 
@@ -262,8 +282,6 @@
         </div>
 
       </div>
-
-
 
       <!-- Internship Opportunities -->
       @if(isset($requirements) && $requirements->count() > 0)
@@ -713,8 +731,8 @@
             @if(request('search') || request('jurusan'))
               Tidak ditemukan lowongan yang sesuai dengan pencarian Anda.
             @else
-              Saat ini belum ada program magang yang tersedia. Silakan cek kembali secara berkala.
-            @endif
+              Saat ini belum ada program magang yang tersedia. Silakan cek kembali secara berkala. Namun, Anda dapat
+            mengajukan magang mandiri. Ajukan sekarang! @endif
           </p>
           @if(request('search') || request('jurusan'))
             <div class="mt-4">
@@ -733,38 +751,6 @@
   <!-- FAQ Section -->
   @include('sections.faq')
 
-  <!-- CTA Section - Pengajuan Magang Mandiri -->
-  <section class="py-16" style="background-color: #FAFAFA;">
-    <div class="container mx-auto px-6 max-w-5xl text-center">
-
-      <!-- Heading -->
-      <h2 class="font-heading text-5xl md:text-6xl lg:text-7xl font-bold text-[#0A1F3F] mb-4 leading-tight">
-        Butuh Magang <span class="text-[#033566] relative inline-block">
-          Lebih Cepat?
-          <svg class="absolute -bottom-2 left-0 w-full" viewBox="0 0 200 8" fill="none"
-            xmlns="http://www.w3.org/2000/svg">
-            <path d="M0 4 Q 50 0 100 4 Q 150 8 200 4" stroke="#E8C070" stroke-width="2.5" fill="none"
-              stroke-linecap="round" />
-          </svg>
-        </span>
-      </h2>
-
-      <!-- Description -->
-      <p class="text-[#6B7FA3] text-base max-w-lg mx-auto mb-8 leading-relaxed">
-        Tidak menemukan lowongan yang sesuai? Ajukan permohonan magang mandiri Anda sekarang.
-      </p>
-
-      <!-- Buttons -->
-      <div class="flex flex-wrap items-center justify-center gap-4">
-        <a href="{{ route('user.pengajuan') }}"
-          class="group inline-flex items-center gap-2 bg-[#033566] text-white font-semibold text-sm px-7 py-3 rounded-full hover:bg-[#03305C] transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5">
-          <span>Ajukan Magang Mandiri</span>
-          <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300"></i>
-        </a>
-      </div>
-
-    </div>
-  </section>
 @endsection
 
 @push('scripts')

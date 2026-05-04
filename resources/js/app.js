@@ -147,11 +147,9 @@ if (sections.length > 0) {
             
             if (navLink) {
                 if (scrollPos >= top && scrollPos < top + height) {
-                    navLink.style.color = 'var(--color-primary)';
-                    navLink.style.fontWeight = '600';
+                    navLink.classList.add('active');  // Pakai class
                 } else {
-                    navLink.style.color = '';
-                    navLink.style.fontWeight = '';
+                    navLink.classList.remove('active');  // Pakai class
                 }
             }
         });

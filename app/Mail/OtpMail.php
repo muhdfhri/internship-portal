@@ -12,21 +12,23 @@ class OtpMail extends Mailable
     use Queueable, SerializesModels;
 
     public $otp;
-    public $user;
+    public $email;
+    public $name;
 
-    public function __construct($otp, $user)
+    public function __construct($otp, $email, $name)
     {
         $this->otp = $otp;
-        $this->user = $user;
+        $this->email = $email;
+        $this->name = $name;
     }
 
     public function build()
     {
         return $this->subject('Kode OTP Verifikasi')
-                    ->view('emails.otp-mail')
-                    ->with([
-                        'otp' => $this->otp,
-                        'user' => $this->user // Pastikan user dikirim ke view
-                    ]);
+            ->view('emails.otp-mail')
+            ->with([
+                'otp' => $this->otp,
+                'user' => $this->name // nama pengguna untuk tampilan email
+            ]);
     }
 }

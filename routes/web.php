@@ -51,6 +51,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/pengajuan-magang', [PengajuanMagangController::class, 'store'])->name('form.pengajuan');
     Route::get('/status-pengajuan', [PengajuanMagangController::class, 'status'])->name('status.pengajuan');
     Route::get('/batalkan-pengajuan/{id}', [PengajuanMagangController::class, 'batalkan'])->name('batalkan.pengajuan');
+    Route::get('/hapus-pengajuan/{id}', [PengajuanMagangController::class, 'hapusPengajuan'])->name('hapus.pengajuan');
     Route::get('/cetak-bukti-pengajuan/{id}', [PengajuanMagangController::class, 'cetakBukti'])->name('cetak.bukti.pengajuan');
 });
 
@@ -107,6 +108,10 @@ Route::middleware(['auth', 'admin'])->group(function () {
 
     // Route preview surat pengantar inline untuk admin
     Route::get('/admin/pendaftaran/{pendaftaran}/surat-pengantar/preview', [\App\Http\Controllers\Admin\PendaftaranMagangController::class, 'previewSuratPengantar'])->name('admin.pendaftaran.previewSuratPengantar');
+
+    // Export Routes
+    Route::get('/admin/export/{type}/pdf', [\App\Http\Controllers\Admin\ExportController::class, 'exportPdf'])->name('admin.export.pdf');
+    Route::get('/admin/export/{type}/excel', [\App\Http\Controllers\Admin\ExportController::class, 'exportExcel'])->name('admin.export.excel');
 });
 
 // Route untuk Settings di Filament

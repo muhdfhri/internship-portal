@@ -43,35 +43,6 @@
             margin-bottom: 7px;
         }
 
-        /* Alert animation */
-        .alert-notification {
-            animation: slideIn 0.3s ease-out;
-        }
-        .alert-hide {
-            animation: slideOut 0.3s ease-out forwards;
-        }
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        @keyframes slideOut {
-            from {
-                opacity: 1;
-                transform: translateY(0);
-            }
-            to {
-                opacity: 0;
-                transform: translateY(-10px);
-                display: none;
-            }
-        }
-
         /* Anggota Card Animation */
         .anggota-card {
             animation: fadeSlide .25s ease;
@@ -82,6 +53,7 @@
                 opacity: 0;
                 transform: translateY(-8px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -94,35 +66,10 @@
     <div class="bg-[#F4F7FB] min-h-screen pt-24 pb-12">
         <div class="container mx-auto px-4 max-w-3xl">
 
-            <!-- Alert Notifikasi -->
-            @if(session('success'))
-            <div id="successAlert" class="alert-notification bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl mb-5 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="check-circle" class="w-4 h-4 text-green-600"></i>
-                    <span class="text-sm">{{ session('success') }}</span>
-                </div>
-                <button onclick="closeAlert('successAlert')" class="text-green-500 hover:text-green-700">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            @endif
-
-            @if(session('error'))
-            <div id="errorAlert" class="alert-notification bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-5 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="alert-circle" class="w-4 h-4 text-red-600"></i>
-                    <span class="text-sm">{{ session('error') }}</span>
-                </div>
-                <button onclick="closeAlert('errorAlert')" class="text-red-500 hover:text-red-700">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            @endif
 
             @php
-                $pengajuan = \App\Models\PengajuanMagang::where('user_id', Auth::id())
-                    ->whereIn('status', ['pending', 'disetujui'])
-                    ->first();
+                // Gunakan $pengajuan dari controller — sudah mencakup status 'ditolak'
+                // Tidak perlu query ulang di sini
             @endphp
 
             {{-- SUDAH MENGAJUKAN --}}
@@ -135,12 +82,19 @@
                         <div class="flex-1">
                             <h3 class="font-extrabold text-[#0A1F3F] text-base">Status Pengajuan Magang Mandiri</h3>
                             <p class="text-[#6B7FA3] text-xs">Diajukan
-                                {{ \Carbon\Carbon::parse($pengajuan->created_at)->translatedFormat('d M Y, H:i') }}</p>
+                                <span class="realtime-time font-medium"
+                                    data-timestamp="{{ $pengajuan->created_at->toIso8601String() }}">
+                                    {{ $pengajuan->created_at->diffForHumans() }}
+                                </span>
+                            </p>
                         </div>
                         <span
                             class="px-3 py-1 rounded-full text-xs font-bold
-                            {{ $pengajuan->status === 'pending' ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700' }}">
-                            {{ $pengajuan->status === 'pending' ? 'Menunggu' : '✓ Disetujui' }}
+                                            {{ $pengajuan->status === 'pending' ? 'bg-yellow-100 text-yellow-700' : ($pengajuan->status === 'disetujui' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700') }}">
+                            @if($pengajuan->status === 'pending') ⏳ Menunggu
+                            @elseif($pengajuan->status === 'disetujui') ✓ Disetujui
+                            @else ✗ Ditolak
+                            @endif
                         </span>
                     </div>
 
@@ -161,18 +115,21 @@
                                 <div>
                                     <p class="f-label">Tanggal Mulai</p>
                                     <p class="text-sm font-semibold text-[#0A1F3F]">
-                                        {{ \Carbon\Carbon::parse($pengajuan->tanggal_mulai)->translatedFormat('d M Y') }}</p>
+                                        {{ \Carbon\Carbon::parse($pengajuan->tanggal_mulai)->translatedFormat('d M Y') }}
+                                    </p>
                                 </div>
                                 <div>
                                     <p class="f-label">Tanggal Selesai</p>
                                     <p class="text-sm font-semibold text-[#0A1F3F]">
-                                        {{ \Carbon\Carbon::parse($pengajuan->tanggal_selesai)->translatedFormat('d M Y') }}</p>
+                                        {{ \Carbon\Carbon::parse($pengajuan->tanggal_selesai)->translatedFormat('d M Y') }}
+                                    </p>
                                 </div>
                                 <div class="col-span-2">
                                     <p class="f-label">Durasi</p>
                                     <p class="text-sm font-semibold text-[#0A1F3F]">
                                         {{ \Carbon\Carbon::parse($pengajuan->tanggal_mulai)->diffInDays($pengajuan->tanggal_selesai) + 1 }}
-                                        hari</p>
+                                        hari
+                                    </p>
                                 </div>
                             </div>
                         </div>
@@ -182,9 +139,21 @@
                                 <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Dokumen
                             </p>
                             <div class="flex items-center gap-4 p-4 bg-white rounded-xl border border-[#E2E8F4]">
-                                <i data-lucide="file-pdf" class="w-8 h-8 text-red-500 flex-shrink-0"></i>
+                                <svg class="w-8 h-8 text-red-500 flex-shrink-0" xmlns="http://www.w3.org/2000/svg"
+                                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                    <polyline points="14 2 14 8 20 8" />
+                                    <path d="M9 13h1.5a1.5 1.5 0 0 1 0 3H9v-3z" />
+                                    <path d="M14 13h1a2 2 0 0 1 0 4h-1v-4z" />
+                                    <line x1="7" y1="16" x2="7" y2="13" />
+                                    <line x1="7" y1="13" x2="7" y2="10" />
+                                </svg>
                                 <div class="flex-1">
-                                    <p class="text-sm font-semibold text-[#0A1F3F]">Surat_Pengantar.pdf</p>
+                                    <p class="text-sm font-semibold text-[#0A1F3F] truncate max-w-[200px]"
+                                        title="{{ basename($pengajuan->surat_pengantar) }}">
+                                        {{ preg_replace('/^\d{10}_/', '', basename($pengajuan->surat_pengantar)) }}
+                                    </p>
                                     <a href="{{ asset('storage/' . $pengajuan->surat_pengantar) }}" download
                                         class="text-xs font-semibold text-[#033566] hover:underline flex items-center gap-1 mt-1">
                                         <i data-lucide="download" class="w-3 h-3"></i> Unduh
@@ -197,13 +166,15 @@
                         @if(isset($pengajuan->anggota) && $pengajuan->anggota->count() > 0)
                             <div class="bg-[#F8FAFE] rounded-xl p-5">
                                 <p class="text-xs font-bold text-[#033566] uppercase tracking-wider mb-3 flex items-center gap-2">
-                                    <i data-lucide="users" class="w-3.5 h-3.5"></i> Anggota Kelompok 
-                                    <span class="text-[#6B7FA3] font-normal normal-case">({{ $pengajuan->anggota->count() }} orang)</span>
+                                    <i data-lucide="users" class="w-3.5 h-3.5"></i> Anggota Kelompok
+                                    <span class="text-[#6B7FA3] font-normal normal-case">({{ $pengajuan->anggota->count() }}
+                                        orang)</span>
                                 </p>
                                 <div class="grid gap-3">
                                     @foreach($pengajuan->anggota as $ang)
                                         <div class="bg-white rounded-xl p-4 border border-[#E2E8F4] flex gap-3">
-                                            <div class="w-9 h-9 bg-[#EEF3FA] rounded-full flex items-center justify-center flex-shrink-0">
+                                            <div
+                                                class="w-9 h-9 bg-[#EEF3FA] rounded-full flex items-center justify-center flex-shrink-0">
                                                 <i data-lucide="user" class="w-4 h-4 text-[#033566]"></i>
                                             </div>
                                             <div>
@@ -242,14 +213,86 @@
                                 </div>
                                 <div>
                                     <h5 class="font-bold text-green-700 text-sm mb-1">Pengajuan Disetujui! 🎉</h5>
-                                    <p class="text-xs text-green-600/80">Pengajuan magang mandiri Anda telah disetujui.</p>
+                                    <p class="text-xs text-green-600/80">Pengajuan magang mandiri Anda telah disetujui. Persiapkan
+                                        diri untuk memulai magang.</p>
+                                    @if($pengajuan->disetujui_pada)
+                                        <p class="text-xs text-green-600/60 mt-1 italic">
+                                            Disetujui pada: <span class="realtime-time font-semibold"
+                                                data-timestamp="{{ $pengajuan->disetujui_pada }}">{{ \Carbon\Carbon::parse($pengajuan->disetujui_pada)->translatedFormat('d F Y, H:i') }}</span>
+                                            WIB
+                                        </p>
+                                    @endif
                                 </div>
+                            </div>
+
+                        @elseif($pengajuan->status === 'ditolak')
+                            <div class="bg-red-50 border border-red-200 rounded-xl p-5 flex gap-4">
+                                <div class="w-11 h-11 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+                                    <i data-lucide="x-circle" class="w-5 h-5 text-red-600"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h5 class="font-bold text-red-700 text-sm mb-1">Pengajuan Ditolak</h5>
+                                    <p class="text-xs text-red-600/80 mb-2">Mohon maaf, pengajuan magang mandiri Anda tidak dapat
+                                        kami terima saat ini.</p>
+                                    @if($pengajuan->alasan_penolakan)
+                                        <div class="bg-red-100/60 border border-red-200 rounded-lg px-4 py-3 mt-2">
+                                            <p class="text-xs font-bold text-red-700 mb-1 flex items-center gap-1">
+                                                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                                                Alasan Penolakan:
+                                            </p>
+                                            <p class="text-xs text-red-700 leading-relaxed">{{ $pengajuan->alasan_penolakan }}</p>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                            {{-- Tombol ajukan kembali setelah ditolak --}}
+                            <div class="flex gap-3 pt-1">
+                                <label for="modal-ajukan-kembali"
+                                    class="px-5 py-2.5 bg-[#033566] text-white font-semibold text-sm rounded-xl hover:bg-[#03305C] transition-all flex items-center gap-2 shadow-sm cursor-pointer">
+                                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Ajukan Kembali
+                                </label>
+                            </div>
+
+                            {{-- Modal DaisyUI untuk Konfirmasi Ajukan Kembali --}}
+                            <input type="checkbox" id="modal-ajukan-kembali" class="modal-toggle" />
+                            <div class="modal" role="dialog">
+                                <div class="modal-box bg-white rounded-2xl shadow-xl border border-[#E2E8F4] overflow-hidden p-0">
+                                    <div class="p-6">
+                                        <div class="flex items-center gap-3 mb-4">
+                                            <div class="w-12 h-12 rounded-2xl bg-red-50 flex items-center justify-center">
+                                                <i data-lucide="alert-triangle" class="w-6 h-6 text-red-500"></i>
+                                            </div>
+                                            <div>
+                                                <h3 class="text-lg font-extrabold text-[#0A1F3F]">Konfirmasi Ajukan Kembali</h3>
+                                                <p class="text-xs text-[#6B7FA3]">Tindakan ini bersifat permanen</p>
+                                            </div>
+                                        </div>
+                                        <div class="bg-red-50 border border-red-100 rounded-xl p-4 mb-4">
+                                            <p class="text-sm text-red-700 leading-relaxed font-medium">
+                                                Pengajuan magang lama Anda akan dihapus secara permanen dari sistem untuk
+                                                memungkinkan Anda mengirim pengajuan yang baru.
+                                            </p>
+                                        </div>
+                                        <p class="text-sm text-[#4E5D78]">Apakah Anda yakin ingin melanjutkan proses ini?</p>
+                                    </div>
+                                    <div class="bg-[#F8FAFE] px-6 py-4 flex items-center justify-end gap-3">
+                                        <label for="modal-ajukan-kembali"
+                                            class="px-5 py-2.5 bg-white border border-[#E2E8F4] text-[#6B7FA3] font-bold text-sm rounded-xl hover:bg-gray-50 transition-all cursor-pointer">
+                                            Batal
+                                        </label>
+                                        <a href="{{ route('hapus.pengajuan', $pengajuan->id) }}"
+                                            class="px-5 py-2.5 bg-red-600 text-white font-bold text-sm rounded-xl hover:bg-red-700 transition-all shadow-md shadow-red-200 flex items-center gap-2">
+                                            <i data-lucide="trash-2" class="w-4 h-4"></i> Hapus & Ajukan Baru
+                                        </a>
+                                    </div>
+                                </div>
+                                <label class="modal-backdrop" for="modal-ajukan-kembali">Close</label>
                             </div>
                         @endif
                     </div>
                 </div>
 
-            {{-- FORM PENGAJUAN MAGANG MANDIRI --}}
+                {{-- FORM PENGAJUAN MAGANG MANDIRI --}}
             @else
                 <div class="bg-white rounded-2xl shadow-sm border border-[#E2E8F4] overflow-hidden">
                     <div class="flex items-center gap-3 px-6 py-4 border-b border-[#E2E8F4]">
@@ -274,39 +317,35 @@
                                 @error('asal_kampus')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                             </div>
                             <div>
-                                <label class="f-label">Jurusan / Prodi</label>
+                                <label class="f-label">Jurusan / Prodi <span class="text-red-400">*</span></label>
                                 <input type="text" name="jurusan" value="{{ old('jurusan') }}" class="f-input"
-                                    placeholder="Contoh: Teknik Informatika">
+                                    placeholder="Contoh: Teknik Informatika" required>
                                 @error('jurusan')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                             </div>
                         </div>
 
                         <div>
-                            <label class="f-label">No. Telepon</label>
+                            <label class="f-label">No. Telepon / WhatsApp <span class="text-red-400">*</span></label>
                             <input type="tel" name="no_hp" id="no_hp" value="{{ old('no_hp') }}" class="f-input"
-                                placeholder="08xxxxxxxxxx" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                                placeholder="08xxxxxxxxxx" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required>
                             @error('no_hp')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                         </div>
 
                         <div class="grid grid-cols-2 gap-4">
                             <div>
                                 <label class="f-label">Tanggal Mulai <span class="text-red-400">*</span></label>
-                                <input type="date" name="tanggal_mulai" id="tanggal_mulai" value="{{ old('tanggal_mulai') }}" class="f-input" required>
+                                <input type="date" name="tanggal_mulai" id="tanggal_mulai" value="{{ old('tanggal_mulai') }}"
+                                    class="f-input" min="{{ date('Y-m-d') }}" required>
                                 @error('tanggal_mulai')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                             </div>
                             <div>
                                 <label class="f-label">Tanggal Selesai <span class="text-red-400">*</span></label>
-                                <input type="date" name="tanggal_selesai" id="tanggal_selesai" value="{{ old('tanggal_selesai') }}" class="f-input" required>
-                                <p id="dateError" class="text-red-500 text-xs mt-1 hidden">Tanggal selesai harus setelah tanggal mulai</p>
+                                <input type="date" name="tanggal_selesai" id="tanggal_selesai"
+                                    value="{{ old('tanggal_selesai') }}" class="f-input" required>
+                                <p id="dateError" class="text-red-500 text-xs mt-1 hidden">Tanggal selesai harus setelah tanggal
+                                    mulai</p>
                                 @error('tanggal_selesai')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                             </div>
-                        </div>
-
-                        <div>
-                            <label class="f-label">Deskripsi Tugas (Opsional)</label>
-                            <textarea name="deskripsi_tugas" rows="3" class="f-input"
-                                placeholder="Jelaskan secara singkat tugas yang akan dilakukan selama magang...">{{ old('deskripsi_tugas') }}</textarea>
-                            @error('deskripsi_tugas')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                         </div>
 
                         <!-- Data Anggota -->
@@ -328,37 +367,21 @@
                         </div>
 
                         <div>
-                            <label class="f-label">Surat Pengantar (PDF) <span class="text-red-400">*</span></label>
+                            <label class="f-label">Surat Pengantar & CV / Portofolio (PDF) <span
+                                    class="text-red-400">*</span></label>
                             <label
                                 class="drop-zone flex items-center gap-3 px-4 py-3.5 bg-[#F8FAFE] border-2 border-dashed border-[#E2E8F4] rounded-xl cursor-pointer">
                                 <div class="w-9 h-9 bg-[#EEF3FA] rounded-lg flex items-center justify-center">
                                     <i data-lucide="cloud-upload" class="w-4 h-4 text-[#033566]"></i>
                                 </div>
-                                <div>
-                                    <p class="text-sm font-semibold text-[#0A1F3F]" id="file-name">Pilih file PDF</p>
-                                    <p class="text-xs text-[#6B7FA3]">Ukuran maks. 5 MB</p>
+                                <div class="flex-1">
+                                    <p class="text-sm font-semibold text-[#0A1F3F]" id="file-name">Pilih file PDF Gabungan</p>
+                                    <p class="text-xs text-[#6B7FA3]">Wajib: Surat Pengantar & CV (Upload 1 File PDF)</p>
                                 </div>
-                                <input type="file" name="surat_pengantar" id="surat_pengantar" accept="application/pdf" class="hidden"
-                                    onchange="updateFileName(this)" required>
+                                <input type="file" name="surat_pengantar" id="surat_pengantar" accept="application/pdf"
+                                    class="hidden" onchange="updateFileName(this)" required>
                             </label>
                             @error('surat_pengantar')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
-                        </div>
-
-                        <div>
-                            <label class="f-label">CV / Portofolio (PDF, Opsional)</label>
-                            <label
-                                class="drop-zone flex items-center gap-3 px-4 py-3.5 bg-[#F8FAFE] border-2 border-dashed border-[#E2E8F4] rounded-xl cursor-pointer">
-                                <div class="w-9 h-9 bg-[#EEF3FA] rounded-lg flex items-center justify-center">
-                                    <i data-lucide="file" class="w-4 h-4 text-[#033566]"></i>
-                                </div>
-                                <div>
-                                    <p class="text-sm font-semibold text-[#0A1F3F]" id="cv-name">Pilih file PDF (Opsional)</p>
-                                    <p class="text-xs text-[#6B7FA3]">Ukuran maks. 5 MB</p>
-                                </div>
-                                <input type="file" name="cv" id="cv" accept="application/pdf" class="hidden"
-                                    onchange="updateCVName(this)">
-                            </label>
-                            @error('cv')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                         </div>
 
                         <button type="submit" id="submitBtn"
@@ -373,47 +396,42 @@
     </div>
 
     <script>
-        // Auto hide alert after 5 seconds
-        function closeAlert(alertId) {
-            const alert = document.getElementById(alertId);
-            if (alert) {
-                alert.classList.add('alert-hide');
-                setTimeout(() => {
-                    alert.style.display = 'none';
-                }, 300);
-            }
-        }
-
-        // Auto close alerts after 5 seconds
-        setTimeout(() => {
-            const successAlert = document.getElementById('successAlert');
-            const errorAlert = document.getElementById('errorAlert');
-            if (successAlert) closeAlert('successAlert');
-            if (errorAlert) closeAlert('errorAlert');
-        }, 5000);
-
         // Validasi tanggal
         const tglMulai = document.getElementById('tanggal_mulai');
         const tglSelesai = document.getElementById('tanggal_selesai');
         const dateError = document.getElementById('dateError');
 
         function validateDates() {
-            if (tglMulai && tglSelesai && tglMulai.value && tglSelesai.value) {
-                if (new Date(tglSelesai.value) <= new Date(tglMulai.value)) {
-                    dateError.classList.remove('hidden');
-                    tglSelesai.classList.add('border-red-500');
-                    return false;
-                } else {
-                    dateError.classList.add('hidden');
-                    tglSelesai.classList.remove('border-red-500');
-                    return true;
+            if (tglMulai && tglSelesai && tglMulai.value) {
+                // Set min tanggal selesai = tanggal mulai + 1 hari
+                const minSelesai = new Date(tglMulai.value);
+                minSelesai.setDate(minSelesai.getDate() + 1);
+                const minSelesaiStr = minSelesai.toISOString().split('T')[0];
+                tglSelesai.min = minSelesaiStr;
+
+                if (tglSelesai.value) {
+                    if (new Date(tglSelesai.value) <= new Date(tglMulai.value)) {
+                        dateError.classList.remove('hidden');
+                        tglSelesai.classList.add('border-red-500');
+                        return false;
+                    } else {
+                        dateError.classList.add('hidden');
+                        tglSelesai.classList.remove('border-red-500');
+                        return true;
+                    }
                 }
             }
             return true;
         }
 
         if (tglMulai && tglSelesai) {
-            tglMulai.addEventListener('change', validateDates);
+            tglMulai.addEventListener('change', function () {
+                validateDates();
+                // Reset tgl selesai jika jadi tidak valid
+                if (tglSelesai.value && new Date(tglSelesai.value) <= new Date(tglMulai.value)) {
+                    tglSelesai.value = '';
+                }
+            });
             tglSelesai.addEventListener('change', validateDates);
         }
 
@@ -437,49 +455,49 @@
 
         // Anggota management - menggunakan pengajuan_id
         let anggotaCount = 0;
-        
+
         function tambahAnggota() {
-            if (anggotaCount >= 6) { 
-                alert('Maksimal 6 anggota'); 
-                return; 
+            if (anggotaCount >= 6) {
+                alert('Maksimal 6 anggota');
+                return;
             }
             anggotaCount++;
             document.getElementById('anggota-hint').style.display = 'none';
-            
+
             const idx = anggotaCount;
             const div = document.createElement('div');
             div.className = 'anggota-card bg-white rounded-xl p-4 border border-[#E2E8F4]';
             div.id = `anggota-${idx}`;
             div.innerHTML = `
-                <div class="flex justify-between items-center mb-3">
-                    <span class="text-xs font-bold text-[#033566] uppercase tracking-wider">Anggota ${idx}</span>
-                    <button type="button" onclick="hapusAnggota(${idx})" class="w-7 h-7 bg-red-50 text-red-500 rounded-lg flex items-center justify-center hover:bg-red-100 transition-all text-xs">
-                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                    </button>
-                </div>
-                <div class="grid grid-cols-2 gap-3 mb-3">
-                    <div>
-                        <label class="f-label">Nama Lengkap *</label>
-                        <input type="text" name="anggota[${idx}][nama_anggota]" class="f-input" placeholder="Nama lengkap" required>
-                    </div>
-                    <div>
-                        <label class="f-label">NIM / NIS</label>
-                        <input type="text" name="anggota[${idx}][nim_anggota]" class="f-input" placeholder="Nomor induk">
-                    </div>
-                    <div>
-                        <label class="f-label">Jurusan *</label>
-                        <input type="text" name="anggota[${idx}][jurusan_anggota]" class="f-input" placeholder="Program studi" required>
-                    </div>
-                    <div>
-                        <label class="f-label">Email</label>
-                        <input type="email" name="anggota[${idx}][email_anggota]" class="f-input" placeholder="email@contoh.com">
-                    </div>
-                </div>
-                <div>
-                    <label class="f-label">No. HP</label>
-                    <input type="text" name="anggota[${idx}][no_hp_anggota]" class="f-input" placeholder="08xxxxxxxxxx">
-                </div>
-            `;
+                                        <div class="flex justify-between items-center mb-3">
+                                            <span class="text-xs font-bold text-[#033566] uppercase tracking-wider">Anggota ${idx}</span>
+                                            <button type="button" onclick="hapusAnggota(${idx})" class="w-7 h-7 bg-red-50 text-red-500 rounded-lg flex items-center justify-center hover:bg-red-100 transition-all text-xs">
+                                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                            </button>
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-3 mb-3">
+                                            <div>
+                                                <label class="f-label">Nama Lengkap *</label>
+                                                <input type="text" name="anggota[${idx}][nama_anggota]" class="f-input" placeholder="Nama lengkap" required>
+                                            </div>
+                                            <div>
+                                                <label class="f-label">NIM / NIS</label>
+                                                <input type="text" name="anggota[${idx}][nim_anggota]" class="f-input" placeholder="Nomor induk">
+                                            </div>
+                                            <div>
+                                                <label class="f-label">Jurusan *</label>
+                                                <input type="text" name="anggota[${idx}][jurusan_anggota]" class="f-input" placeholder="Program studi" required>
+                                            </div>
+                                            <div>
+                                                <label class="f-label">Email</label>
+                                                <input type="email" name="anggota[${idx}][email_anggota]" class="f-input" placeholder="email@contoh.com">
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="f-label">No. HP</label>
+                                            <input type="text" name="anggota[${idx}][no_hp_anggota]" class="f-input" placeholder="08xxxxxxxxxx">
+                                        </div>
+                                    `;
             document.getElementById('anggota-container').appendChild(div);
         }
 

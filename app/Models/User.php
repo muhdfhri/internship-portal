@@ -17,6 +17,7 @@ class User extends Authenticatable implements FilamentUser
         'name',
         'email',
         'password',
+        'no_hp',
         'otp_code',
         'otp_expires_at',
         'is_verified',

@@ -58,6 +58,8 @@ class HomeController extends Controller
             ->sort()
             ->values();
 
-        return view('home', compact('requirements', 'jurusanList'));
+        $pengumuman = \App\Models\Pengumuman::aktif()->get();
+
+        return view('home', compact('requirements', 'jurusanList', 'pengumuman'));
     }
 }

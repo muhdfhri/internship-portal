@@ -59,7 +59,11 @@ class LoginController extends Controller
                 'ip' => $request->ip()
             ]);
 
-            // Redirect berdasarkan peran - SEMUA DIARAHKAN KE HOME
+            // Redirect berdasarkan peran
+            if ($user->role === 'admin') {
+                return redirect()->intended('/admin')->with('success', 'Selamat datang Admin!');
+            }
+
             return redirect()->route('home')->with('success', 'Login berhasil ! Selamat datang, ' . $user->name);
         }
 

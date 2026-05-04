@@ -763,7 +763,7 @@ class PendaftaranMagangResource extends Resource
                             $html = '<div class="space-y-4">';
 
                             if ($record->surat_pengantar) {
-                                $url = asset('storage/' . $record->surat_pengantar);
+                                $url = '/storage/' . $record->surat_pengantar;
                                 $html .= '<div class="bg-gray-100 p-4 rounded-lg">';
                                 $html .= '<p class="font-semibold mb-2">📄 Surat Pengantar</p>';
                                 $html .= '<iframe src="' . $url . '" style="width: 100%; height: 400px; border: none;"></iframe>';
@@ -772,7 +772,7 @@ class PendaftaranMagangResource extends Resource
                             }
 
                             if ($record->cv) {
-                                $url = asset('storage/' . $record->cv);
+                                $url = '/storage/' . $record->cv;
                                 $html .= '<div class="bg-gray-100 p-4 rounded-lg mt-4">';
                                 $html .= '<p class="font-semibold mb-2">📄 CV</p>';
                                 $html .= '<iframe src="' . $url . '" style="width: 100%; height: 400px; border: none;"></iframe>';
@@ -781,7 +781,7 @@ class PendaftaranMagangResource extends Resource
                             }
 
                             if ($record->transkrip_nilai) {
-                                $url = asset('storage/' . $record->transkrip_nilai);
+                                $url = '/storage/' . $record->transkrip_nilai;
                                 $html .= '<div class="bg-gray-100 p-4 rounded-lg mt-4">';
                                 $html .= '<p class="font-semibold mb-2">📄 Transkrip Nilai</p>';
                                 $html .= '<iframe src="' . $url . '" style="width: 100%; height: 400px; border: none;"></iframe>';

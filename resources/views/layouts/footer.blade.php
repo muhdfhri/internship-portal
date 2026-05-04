@@ -9,14 +9,14 @@
       <!-- Brand -->
       <div class="lg:col-span-1">
         <div class="flex items-center gap-3 mb-4">
-          <img src="{{ asset('bootslander/assets/img/fix.jpg') }}" alt="Logo" class="h-10 w-auto rounded-lg">
+          <img src="{{ asset('images/logo-favicon.png') }}" alt="Logo" class="h-10 w-auto rounded-lg">
           <div>
             <h3 class="font-heading text-[17px] font-bold text-white leading-tight">SiAMang</h3>
             <p class="text-[11px] text-white/40 tracking-wide">Sistem Informasi Anak Magang</p>
           </div>
         </div>
         <p class="text-white/50 text-sm leading-relaxed mb-6">
-          Platform pendaftaran magang resmi Kantor Wilayah Ditjen Imigrasi Sumatera Utara.
+          Platform pendaftaran magang di Kantor Wilayah Direktorat Jenderal Imigrasi Sumatera Utara.
         </p>
         <div class="flex gap-2">
           @php
@@ -110,7 +110,10 @@
               <path stroke-linecap="round" stroke-linejoin="round"
                 d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
             </svg>
-            <span class="text-white/50 text-sm">+62 61 12345678</span>
+            <a href="https://wa.me/6281161603033" target="_blank" rel="noopener noreferrer"
+              class="text-white/50 text-sm hover:text-white transition-colors duration-200">
+              +62 811-6160-3033
+            </a>
           </li>
           <li class="flex items-center gap-3">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#E8C070] shrink-0" fill="none"
@@ -118,7 +121,10 @@
               <path stroke-linecap="round" stroke-linejoin="round"
                 d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
             </svg>
-            <span class="text-white/50 text-sm">info@kanwilimigrasi.sumut.go.id</span>
+            <a href="mailto:kanwil.imigrasi.sumut@imigrasi.go.id"
+              class="text-white/50 text-sm hover:text-white transition-colors duration-200">
+              kanwil.imigrasi.sumut@imigrasi.go.id
+            </a>
           </li>
         </ul>
       </div>
@@ -130,16 +136,16 @@
           <li>
             <div class="flex justify-between text-white/70 mb-0.5">
               <span>Senin – Kamis</span>
-              <span class="font-semibold text-white">08:00–15:00</span>
+              <span class="font-semibold text-white">07:30–16:00</span>
             </div>
             <p class="text-white/30 text-xs">Istirahat 12:00–13:00 WIB</p>
           </li>
           <li class="pt-1">
             <div class="flex justify-between text-white/70 mb-0.5">
               <span>Jum'at</span>
-              <span class="font-semibold text-white">08:00–15:30</span>
+              <span class="font-semibold text-white">07:30–16:30</span>
             </div>
-            <p class="text-white/30 text-xs">Istirahat 12:00–14:00 WIB</p>
+            <p class="text-white/30 text-xs">Istirahat 12:00–13:30 WIB</p>
           </li>
           <li class="pt-1 flex justify-between text-white/30 text-sm">
             <span>Sabtu – Minggu</span>
@@ -163,7 +169,7 @@
       <p>&copy; {{ date('Y') }} SiAMang &mdash; Sistem Informasi Anak Magang. All Rights Reserved.</p>
       <p class="flex items-center gap-1.5">
         <span class="w-1.5 h-1.5 rounded-full bg-[#E8C070] inline-block"></span>
-        Kanwil Ditjen Imigrasi Sumatera Utara
+        Kantor Wilayah Direktorat Jenderal Imigrasi Sumatera Utara
       </p>
     </div>
 

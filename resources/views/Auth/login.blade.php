@@ -623,7 +623,7 @@
                 <div class="carousel-content">
                     <div class="carousel-badge">
                         <span class="badge-dot"></span>
-                        <span id="carouselBadge">Program Magang Resmi</span>
+                        <span id="carouselBadge">Program Magang</span>
                     </div>
 
                     <h2 class="carousel-heading" id="carouselHeading">
@@ -631,7 +631,7 @@
                     </h2>
 
                     <p class="carousel-sub" id="carouselSub">
-                        Daftarkan dirimu dalam program magang resmi Kantor Wilayah Ditjen Imigrasi Sumatera Utara.
+                        Daftarkan dirimu dalam program magang di Kantor Wilayah Ditjen Imigrasi Sumatera Utara.
                     </p>
 
                     <div class="carousel-dots">
@@ -701,12 +701,12 @@
 
                     <button type="submit" class="btn-masuk" id="submitBtn">Masuk</button>
                 </form>
-
+                <!-- 
                 <div class="divider"><span>atau lanjutkan dengan</span></div>
 
                 <button class="btn-google" id="googleBtn">
                     <i class="fab fa-google"></i> Masuk dengan Google
-                </button>
+                </button> -->
 
                 <p class="daftar-link">
                     Belum punya akun? <a href="{{ route('register') }}">Daftar sekarang</a>
@@ -725,19 +725,19 @@
 
         const content = [
             {
-                badge: 'Program Magang Resmi',
+                badge: 'Program Magang',
                 heading: 'Mulai Karir Impianmu\nBersama Imigrasi',
-                sub: 'Daftarkan dirimu dalam program magang resmi Kantor Wilayah Ditjen Imigrasi Sumatera Utara.'
+                sub: 'Daftarkan dirimu dalam program magang di Kantor Wilayah Ditjen Imigrasi Sumatera Utara.'
             },
             {
                 badge: 'Pengalaman Profesional',
-                heading: 'Tingkatkan Kompetensi\ndi Instansi Resmi',
-                sub: 'Dapatkan pengalaman kerja nyata bersama lebih dari 12 unit kerja di lingkungan imigrasi.'
+                heading: 'Tingkatkan Kompetensi\ndi Instansi Pemerintah',
+                sub: 'Dapatkan pengalaman kerja nyata di lingkungan imigrasi.'
             },
             {
                 badge: 'Bersertifikat Nasional',
                 heading: 'Diakui Ditjen\nImigrasi Republik Indonesia',
-                sub: 'Sertifikat magang resmi yang diakui dan ditandatangani pimpinan Kanwil Imigrasi Sumut.'
+                sub: 'Sertifikat magang yang diakui dan ditandatangani pimpinan Kantor Wilayah Direktorat Jenderal Imigrasi Sumatera Utara Imigrasi Sumut.'
             }
         ];
 

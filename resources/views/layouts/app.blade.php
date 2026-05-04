@@ -47,29 +47,115 @@
     <div id="app">
         @include('layouts.navbar')
 
+        {{-- ── Global Alert Toast (DaisyUI) ──────────────────────── --}}
+        @if(session('success') || session('error') || session('warning') || session('info'))
+            <div id="global-alert-wrapper"
+                class="fixed top-20 right-4 z-[9999] flex flex-col gap-2 w-full max-w-sm pointer-events-none"
+                style="animation: globalAlertSlideIn .35s cubic-bezier(.21,1.02,.73,1) forwards;">
+
+                @if(session('success'))
+                    <div role="alert" class="alert alert-success alert-soft pointer-events-auto shadow-lg" id="g-alert-success">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 stroke-current" fill="none"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span class="text-sm font-medium">{{ session('success') }}</span>
+                        <button onclick="dismissAlert('g-alert-success')" class="btn btn-ghost btn-xs ml-auto">✕</button>
+                    </div>
+                @endif
+
+                @if(session('error'))
+                    <div role="alert" class="alert alert-error alert-soft pointer-events-auto shadow-lg" id="g-alert-error">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 stroke-current" fill="none"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span class="text-sm font-medium">{{ session('error') }}</span>
+                        <button onclick="dismissAlert('g-alert-error')" class="btn btn-ghost btn-xs ml-auto">✕</button>
+                    </div>
+                @endif
+
+                @if(session('warning'))
+                    <div role="alert" class="alert alert-warning alert-soft pointer-events-auto shadow-lg" id="g-alert-warning">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 stroke-current" fill="none"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                        <span class="text-sm font-medium">{{ session('warning') }}</span>
+                        <button onclick="dismissAlert('g-alert-warning')" class="btn btn-ghost btn-xs ml-auto">✕</button>
+                    </div>
+                @endif
+
+                @if(session('info'))
+                    <div role="alert" class="alert alert-info alert-soft pointer-events-auto shadow-lg" id="g-alert-info">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 stroke-current" fill="none"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span class="text-sm font-medium">{{ session('info') }}</span>
+                        <button onclick="dismissAlert('g-alert-info')" class="btn btn-ghost btn-xs ml-auto">✕</button>
+                    </div>
+                @endif
+
+            </div>
+
+            <style>
+                @keyframes globalAlertSlideIn {
+                    from {
+                        opacity: 0;
+                        transform: translateX(60px);
+                    }
+
+                    to {
+                        opacity: 1;
+                        transform: translateX(0);
+                    }
+                }
+
+                @keyframes globalAlertSlideOut {
+                    from {
+                        opacity: 1;
+                        transform: translateX(0);
+                    }
+
+                    to {
+                        opacity: 0;
+                        transform: translateX(60px);
+                    }
+                }
+            </style>
+
+            <script>
+                function dismissAlert(id) {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    el.style.animation = 'globalAlertSlideOut .3s ease forwards';
+                    setTimeout(() => {
+                        el.remove();
+                        // Hapus wrapper jika kosong
+                        const wrapper = document.getElementById('global-alert-wrapper');
+                        if (wrapper && wrapper.querySelectorAll('[role="alert"]').length === 0) {
+                            wrapper.remove();
+                        }
+                    }, 300);
+                }
+
+                // Auto-dismiss setelah 4 detik
+                document.addEventListener('DOMContentLoaded', function () {
+                    const ids = ['g-alert-success', 'g-alert-error', 'g-alert-warning', 'g-alert-info'];
+                    ids.forEach(function (id) {
+                        const el = document.getElementById(id);
+                        if (el) setTimeout(() => dismissAlert(id), 4000);
+                    });
+                });
+            </script>
+        @endif
+
         <main class="overflow-x-hidden">
-            @if(session('success'))
-                <div class="fixed top-24 left-1/2 transform -translate-x-1/2 z-50 animate-slide-down">
-                    <div class="bg-success/10 text-success px-6 py-4 rounded-xl shadow-lg border border-success/20">
-                        <div class="flex items-center gap-2">
-                            <span class="material-symbols-outlined">check_circle</span>
-                            <span>{{ session('success') }}</span>
-                        </div>
-                    </div>
-                </div>
-            @endif
-
-            @if(session('error'))
-                <div class="fixed top-24 left-1/2 transform -translate-x-1/2 z-50 animate-slide-down">
-                    <div class="bg-error/10 text-error px-6 py-4 rounded-xl shadow-lg border border-error/20">
-                        <div class="flex items-center gap-2">
-                            <span class="material-symbols-outlined">error</span>
-                            <span>{{ session('error') }}</span>
-                        </div>
-                    </div>
-                </div>
-            @endif
-
             @yield('content')
         </main>
 
@@ -96,6 +182,39 @@
                 lucide.createIcons();
             }
         };
+
+        // Realtime Time Update Logic
+        function timeSince(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+            if (seconds < 5) return "baru saja";
+
+            let interval = seconds / 31536000;
+            if (interval > 1) return Math.floor(interval) + " tahun";
+            interval = seconds / 2592000;
+            if (interval > 1) return Math.floor(interval) + " bulan";
+            interval = seconds / 86400;
+            if (interval > 1) return Math.floor(interval) + " hari";
+            interval = seconds / 3600;
+            if (interval > 1) return Math.floor(interval) + " jam";
+            interval = seconds / 60;
+            if (interval > 1) return Math.floor(interval) + " menit";
+            return Math.floor(seconds) + " detik";
+        }
+
+        function updateRealtimeTimes() {
+            document.querySelectorAll('.realtime-time').forEach(el => {
+                const timestamp = el.getAttribute('data-timestamp');
+                if (timestamp) {
+                    const date = new Date(timestamp);
+                    el.textContent = timeSince(date) + ' yang lalu';
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            updateRealtimeTimes();
+            setInterval(updateRealtimeTimes, 10000);
+        });
     </script>
 
     @stack('scripts')

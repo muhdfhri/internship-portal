@@ -25,6 +25,7 @@ class RegisterController extends Controller
             $request->validate([
                 'name' => 'required|string|max:255',
                 'email' => 'required|string|email|max:255|unique:users',
+                'no_hp' => 'nullable|string|max:20',
                 'password' => 'required|string|min:6|confirmed',
             ]);
 
@@ -35,6 +36,7 @@ class RegisterController extends Controller
             $registerData = [
                 'name' => $request->name,
                 'email' => $request->email,
+                'no_hp' => $request->no_hp,
                 'password' => Hash::make($request->password),
                 'otp' => $otp,
             ];
@@ -74,6 +76,7 @@ class RegisterController extends Controller
         $user = User::create([
             'name' => $registerData['name'],
             'email' => $registerData['email'],
+            'no_hp' => $registerData['no_hp'] ?? null,
             'password' => $registerData['password'],
             'email_verified_at' => now(),
             'is_verified' => 1,

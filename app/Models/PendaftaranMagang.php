@@ -15,6 +15,9 @@ class PendaftaranMagang extends Model
 {
     use HasFactory;
 
+    // Konstanta untuk batasan
+    const MAX_ACTIVE_APPLICATIONS = 3;
+
     protected $fillable = [
         'user_id',
         'requirement_id',
@@ -59,15 +62,11 @@ class PendaftaranMagang extends Model
     }
 
     /**
-     * Get the internship requirement associated with this pendaftaran
-     */
-
-    /**
      * Get the anggota for this pendaftaran
      */
     public function anggota(): HasMany
     {
-        return $this->hasMany(AnggotaMagang::class, 'pendaftaran_id');
+        return $this->hasMany(AnggotaMagang::class, 'pengajuan_id');
     }
 
     /**
@@ -229,6 +228,90 @@ class PendaftaranMagang extends Model
         return $this->created_at->diffInDays(now());
     }
 
+    // ============================================================
+    // VALIDASI BATASAN PENDAFTARAN
+    // ============================================================
+
+    /**
+     * Cek apakah user sudah diterima di lowongan manapun
+     */
+    public static function isUserAccepted($userId): bool
+    {
+        return self::where('user_id', $userId)
+            ->where('status', 'diterima')
+            ->exists();
+    }
+
+    /**
+     * Hitung jumlah aplikasi aktif user (pending)
+     */
+    public static function countUserActiveApplications($userId): int
+    {
+        return self::where('user_id', $userId)
+            ->where('status', 'pending')
+            ->count();
+    }
+
+    /**
+     * Cek apakah user sudah apply ke lowongan tertentu
+     */
+    public static function hasAppliedToRequirement($userId, $requirementId): bool
+    {
+        return self::where('user_id', $userId)
+            ->where('requirement_id', $requirementId)
+            ->exists();
+    }
+
+    /**
+     * Cek apakah user bisa apply ke lowongan baru
+     * Maksimal 3 pending application, dan tidak boleh sudah diterima
+     */
+    public static function canApply($userId): bool
+    {
+        // Jika sudah diterima, tidak bisa apply lagi
+        if (self::isUserAccepted($userId)) {
+            return false;
+        }
+
+        // Jika sudah memiliki MAX pending application, tidak bisa apply lagi
+        return self::countUserActiveApplications($userId) < self::MAX_ACTIVE_APPLICATIONS;
+    }
+
+    /**
+     * Mendapatkan sisa kuota pendaftaran user
+     */
+    public static function getRemainingApplicationQuota($userId): int
+    {
+        if (self::isUserAccepted($userId)) {
+            return 0;
+        }
+
+        $activeCount = self::countUserActiveApplications($userId);
+        return max(0, self::MAX_ACTIVE_APPLICATIONS - $activeCount);
+    }
+
+    /**
+     * Mendapatkan informasi lengkap status pendaftaran user
+     */
+    public static function getUserApplicationStatus($userId): array
+    {
+        $isAccepted = self::isUserAccepted($userId);
+        $activeCount = self::countUserActiveApplications($userId);
+        $remainingQuota = self::getRemainingApplicationQuota($userId);
+
+        return [
+            'is_accepted' => $isAccepted,
+            'active_applications' => $activeCount,
+            'max_applications' => self::MAX_ACTIVE_APPLICATIONS,
+            'remaining_quota' => $remainingQuota,
+            'can_apply' => !$isAccepted && $remainingQuota > 0,
+        ];
+    }
+
+    // ============================================================
+    // SCOPE METHODS
+    // ============================================================
+
     /**
      * Mendapatkan pendaftaran yang statusnya pending
      */
@@ -261,7 +344,7 @@ class PendaftaranMagang extends Model
         $periode = InternshipRequirement::find($periodeId);
 
         if (!$periode) {
-            return $query->whereNull('id'); // Will return empty result
+            return $query->whereNull('id');
         }
 
         return $query

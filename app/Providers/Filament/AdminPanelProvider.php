@@ -23,6 +23,9 @@ use App\Filament\Admin\Resources\InternshipRequirementResource;
 use App\Filament\Admin\Resources\PendaftaranMagangResource;
 use App\Filament\Admin\Resources\UserResource;
 use App\Filament\Admin\Resources\PengajuanMagangResource;
+use App\Filament\Admin\Resources\PengumumanResource;
+use App\Filament\Admin\Widgets\ExportActionsWidget;
+use App\Filament\Admin\Widgets\MagangChart;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -34,13 +37,15 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => '#03305C',
+                'secondary' => '#E8C070',
             ])
             ->resources([
                 UserResource::class,
                 InternshipRequirementResource::class,
                 PendaftaranMagangResource::class,
                 PengajuanMagangResource::class,
+                PengumumanResource::class,
             ])
             ->navigationGroups([
                 NavigationGroup::make('Dashboard')
@@ -51,6 +56,8 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('Pengajuan Magang')
                     ->collapsible(false)
                     ->collapsed(false),
+                NavigationGroup::make('Pengumuman')
+                    ->collapsible(false),
                 NavigationGroup::make('Manajemen Pengguna')
                     ->collapsible(false),
                 NavigationGroup::make('Pengaturan')
@@ -64,6 +71,8 @@ class AdminPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/Admin/Widgets'), for: 'App\\Filament\\Admin\\Widgets')
             ->widgets([
                 MagangOverview::class,
+                ExportActionsWidget::class,
+                MagangChart::class,
             ])
             ->middleware([
                 EncryptCookies::class,

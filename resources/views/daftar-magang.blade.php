@@ -1,725 +1,420 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
 
-<head>
-  <meta charset="utf-8">
-  <meta content="width=device-width, initial-scale=1.0" name="viewport">
-  <title>Daftar Lowongan Magang - SiAMang</title>
-  <meta name="description" content="Daftar Lowongan Magang">
-  <meta name="keywords" content="Magang, Pendaftaran, Imigrasi">
-  <link href="{{ asset('bootslander/assets/img/Logo.png') }}" rel="icon">
+@section('content')
+  <div class="bg-[#F4F7FB] min-h-screen pt-24 pb-12">
+    <div class="container mx-auto px-4 max-w-7xl">
 
-  <link href="https://fonts.googleapis.com" rel="preconnect">
-  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700;900&family=Poppins:wght@100;200;300;400;500;600;700;800;900&family=Raleway:wght@100;200;300;400;500;600;700;800;900&display=swap"
-    rel="stylesheet">
-
-  <link href="{{ asset('bootslander/assets/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
-  <link href="{{ asset('bootslander/assets/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
-  <link href="{{ asset('bootslander/assets/vendor/aos/aos.css') }}" rel="stylesheet">
-  <link href="{{ asset('bootslander/assets/vendor/glightbox/css/glightbox.min.css') }}" rel="stylesheet">
-  <link href="{{ asset('bootslander/assets/vendor/swiper/swiper-bundle.min.css') }}" rel="stylesheet">
-  <link rel="stylesheet" href="{{ asset('Bootslander/assets/css/main.css') }}">
-</head>
-
-<body class="index-page">
-  @if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-      {{ session('success') }}
-      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-  @endif
-
-  @if(session('error'))
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-      {{ session('error') }}
-      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-  @endif
-
-  <header id="header" class="header d-flex align-items-center fixed-top">
-    <div class="container-fluid container-xl position-relative d-flex align-items-center justify-content-between">
-      <a href="{{ url('/') }}" class="logo d-flex align-items-center">
-        <img src="{{ asset('bootslander/assets/img/fix.jpg') }}" alt="Logo">
-
-        <div class="text-container d-flex flex-column align-items-start ms-2">
-          <h1 class="sitename">SiAMang</h1>
-          <span class="description-title">Sistem Informasi Anak Magang</span>
+      <!-- Header Section -->
+      <div class="bg-white rounded-lg border border-slate-200 overflow-hidden mb-8" data-aos="fade-up">
+        <!-- Header Top -->
+        <div class="p-5">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-[#EEF3FA] flex items-center justify-center">
+              <i data-lucide="briefcase" class="w-5 h-5 text-[#033566]"></i>
+            </div>
+            <div>
+              <h1 class="text-base font-semibold text-slate-800">Daftar Lowongan Magang</h1>
+              <p class="text-xs text-slate-500 mt-0.5">Temukan kesempatan magang resmi dari Kantor Wilayah Imigrasi Sumut
+              </p>
+            </div>
+          </div>
         </div>
-      </a>
 
-      <nav id="navmenu" class="navmenu">
-        <ul>
-          <li><a href="#hero">Beranda</a></li>
-          <li><a href="#about">Alur Pendaftaran</a></li>
+        <!-- Search Form -->
+        <div class="border-t border-slate-100 px-5 py-4 bg-slate-50/50">
+          <form method="GET" action="{{ route('daftar-magang') }}" class="flex flex-col md:flex-row gap-3">
+            <!-- Search Input -->
+            <div class="flex-1">
+              <div class="relative">
+                <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari berdasarkan posisi..."
+                  class="w-full pl-9 pr-4 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-[#033566] focus:ring-1 focus:ring-[#033566] transition-all bg-white">
+              </div>
+            </div>
 
-          @auth
-            <li>
-              <a href="{{ route('user.pendaftaran') }}" class="btn-user">
-                <i class="bi bi-speedometer2 me-1"></i>
-                <span>Dashboard</span>
-              </a>
-            </li>
-          @else
-            <li><a href="{{ route('login') }}" class="btn-login">Login</a></li>
-            <li><a href="{{ route('register') }}" class="btn-register">Daftar</a></li>
-          @endauth
-        </ul>
-        <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
-      </nav>
-    </div>
-  </header>
+            <!-- Jurusan Filter -->
+            <div class="w-full md:w-64">
+              <select name="jurusan"
+                class="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-[#033566] focus:ring-1 focus:ring-[#033566] transition-all bg-white">
+                <option value="all">Semua Jurusan</option>
+                @php
+                  $allRequirements = \App\Models\InternshipRequirement::where('is_active', true)
+                    ->where('deadline', '>=', now())
+                    ->get();
+                  $jurusanList = collect();
+                  foreach ($allRequirements as $req) {
+                    $items = explode(',', $req->jurusan ?? '');
+                    foreach ($items as $item) {
+                      if (trim($item))
+                        $jurusanList->push(trim($item));
+                    }
+                  }
+                  $jurusanList = $jurusanList->unique()->sort()->values();
+                @endphp
+                @foreach($jurusanList as $jurusan)
+                  <option value="{{ $jurusan }}" {{ request('jurusan') == $jurusan ? 'selected' : '' }}>
+                    {{ $jurusan }}
+                  </option>
+                @endforeach
+              </select>
+            </div>
 
-  <main class="main">
+            <!-- Action Buttons -->
+            <div class="flex gap-2">
+              <button type="submit"
+                class="px-5 py-2.5 bg-[#033566] text-white text-sm font-semibold rounded-lg hover:bg-[#03305C] transition-all duration-200 flex items-center gap-1">
+                <i data-lucide="search" class="w-4 h-4"></i>
+                Cari
+              </button>
+              @if(request('search') || request('jurusan'))
+                <a href="{{ route('daftar-magang') }}"
+                  class="px-5 py-2.5 border border-slate-200 text-slate-600 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-all duration-200 flex items-center gap-1">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                  Reset
+                </a>
+              @endif
+            </div>
+          </form>
+        </div>
 
-    <!-- Breadcrumb Section -->
-    <section class="breadcrumb-section">
-      <div class="container">
-        <div class="breadcrumb-title" data-aos="fade-up" data-aos-delay="100">
-          <h1>Daftar Lowongan Magang</h1>
-          <p>Temukan berbagai kesempatan magang resmi dari Kantor Wilayah Imigrasi Sumatera Utara</p>
+        <!-- Stats Footer -->
+        <div class="border-t border-slate-100 px-5 py-3 bg-slate-50/50">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="info" class="w-3.5 h-3.5 text-slate-400"></i>
+              <span class="text-xs text-slate-500">{{ $requirements->total() }} lowongan ditemukan</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="text-xs text-slate-400">
+                Halaman {{ $requirements->currentPage() }} dari {{ $requirements->lastPage() }}
+              </div>
+              <!-- Grid/List View Buttons - Pindah ke sini -->
+              <div class="flex items-center gap-1">
+                <button id="gridViewBtn"
+                  class="w-7 h-7 rounded-md bg-[#033566] text-white flex items-center justify-center transition-all duration-200 hover:bg-[#03305C]">
+                  <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                </button>
+                <button id="listViewBtn"
+                  class="w-7 h-7 rounded-md bg-white border border-slate-200 text-[#6B7FA3] flex items-center justify-center transition-all duration-200 hover:bg-[#EEF3FA] hover:text-[#033566]">
+                  <i data-lucide="list" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-    </section>
 
-    <!-- Daftar Lowongan Section -->
-    <section id="daftar-lowongan" class="daftar-lowongan section">
-      <div class="container" data-aos="fade-up" data-aos-delay="100">
+      @if($requirements->count() > 0)
+        <!-- Grid View -->
+        <div id="gridView" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" data-aos="fade-up"
+          data-aos-delay="100">
+          @foreach($requirements as $requirement)
+            @php
+              $pendaftar = $requirement->pendaftaranMagang()->where('status', 'diterima')->count();
+              $percentage = $requirement->quota > 0 ? min(($pendaftar / $requirement->quota) * 100, 100) : 0;
+              $isOpen = $requirement->is_active && $requirement->deadline >= now();
+            @endphp
+            <div
+              class="relative flex flex-col bg-white shadow-sm border border-slate-200 rounded-lg p-6 hover:shadow-md transition-all duration-300 group">
+              <!-- Header Icon & Title -->
+              <div class="flex items-center mb-4">
+                <div class="w-10 h-10 rounded-xl bg-[#EEF3FA] flex items-center justify-center">
+                  <i data-lucide="building" class="w-5 h-5 text-[#033566]"></i>
+                </div>
+                <h5 class="ml-3 text-slate-800 text-base font-semibold line-clamp-1">
+                  {{ $requirement->posisi ?? 'Program Magang' }}
+                </h5>
+              </div>
 
-        <!-- Filter & Stats Header -->
-        <div class="filter-header" data-aos="fade-up">
-          <div class="stats-info">
-            <i class="bi bi-briefcase-fill"></i>
-            <span><strong>{{ $requirements->count() }}</strong> Lowongan Tersedia</span>
-          </div>
-          <div class="view-options">
-            <button class="view-btn active" data-view="grid">
-              <i class="bi bi-grid-3x3-gap-fill"></i>
-            </button>
-            <button class="view-btn" data-view="list">
-              <i class="bi bi-list-ul"></i>
-            </button>
-          </div>
+              <!-- Deskripsi -->
+              <p class="block text-slate-600 leading-normal font-light text-sm mb-3 line-clamp-2">
+                {{ $requirement->location ?? 'Kantor Wilayah Imigrasi Sumatera Utara' }}
+              </p>
+
+              <!-- Detail Info -->
+              <div class="space-y-2 mb-4">
+                <div class="flex items-center gap-2 text-xs text-slate-500">
+                  <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                  <span>{{ $requirement->period ?? 'Periode Magang' }}</span>
+                </div>
+                <div class="flex items-center gap-2 text-xs text-slate-500">
+                  <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                  <span>Kuota: {{ $requirement->quota }} orang</span>
+                </div>
+                <div class="flex items-center gap-2 text-xs text-slate-500">
+                  <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                  <span>Deadline: {{ \Carbon\Carbon::parse($requirement->deadline)->translatedFormat('d M Y') }}</span>
+                </div>
+              </div>
+
+              <!-- Progress Bar -->
+              <div class="mb-4">
+                <div class="flex justify-between text-[10px] text-slate-500 mb-1">
+                  <span>Kuota terisi</span>
+                  <span>{{ $pendaftar }}/{{ $requirement->quota }} ({{ number_format($percentage, 0) }}%)</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-[#033566] to-[#03305C] rounded-full transition-all duration-500"
+                    style="width: {{ $percentage }}%"></div>
+                </div>
+              </div>
+
+              <!-- Status Badge -->
+              <div class="absolute top-4 right-4">
+                @if($isOpen)
+                  <span
+                    class="inline-flex items-center gap-1 px-2 py-0.5 bg-green-50 text-green-600 text-[10px] font-semibold rounded-full border border-green-200">
+                    <span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span>
+                    Dibuka
+                  </span>
+                @else
+                  <span
+                    class="inline-flex items-center gap-1 px-2 py-0.5 bg-red-50 text-red-600 text-[10px] font-semibold rounded-full border border-red-200">
+                    <span class="w-1.5 h-1.5 bg-red-500 rounded-full"></span>
+                    Ditutup
+                  </span>
+                @endif
+              </div>
+
+              <!-- Tombol Learn More -->
+              <div class="mt-2 pt-2 border-t border-slate-100">
+                <a href="{{ route('lowongan.detail', $requirement->id) }}"
+                  class="text-slate-800 font-semibold text-sm hover:text-[#033566] transition-colors flex items-center group">
+                  Lihat Detail
+                  <svg xmlns="http://www.w3.org/2000/svg" class="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1"
+                    fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+          @endforeach
         </div>
 
-        @if($requirements->count() > 0)
-          <!-- Grid Lowongan -->
-          <div class="lowongan-grid-container" data-aos="fade-up" data-aos-delay="200">
-            @foreach($requirements as $index => $requirement)
-              <a href="{{ route('lowongan.detail', $requirement->id) }}" class="text-decoration-none">
-                <div class="lowongan-grid-card" data-aos="fade-up" data-aos-delay="{{ 100 + ($index * 50) }}">
-                  <!-- Badge Status -->
-                  <div class="badge-container">
-                    @if(\Carbon\Carbon::parse($requirement->deadline)->isFuture())
-                      <span class="badge-status-open">Dibuka</span>
-                    @else
-                      <span class="badge-status-closed">Ditutup</span>
-                    @endif
-                  </div>
-
-                  <!-- Logo Section -->
-                  <div class="card-logo-section">
-                    <div class="logo-circle-medium">
-                      <i class="bi bi-building"></i>
+        <!-- List View (Hidden by default) -->
+        <div id="listView" class="hidden space-y-4" data-aos="fade-up" data-aos-delay="100">
+          @foreach($requirements as $requirement)
+            @php
+              $pendaftar = $requirement->pendaftaranMagang()->where('status', 'diterima')->count();
+              $percentage = $requirement->quota > 0 ? min(($pendaftar / $requirement->quota) * 100, 100) : 0;
+              $isOpen = $requirement->is_active && $requirement->deadline >= now();
+            @endphp
+            <div
+              class="bg-white shadow-sm border border-slate-200 rounded-lg p-5 hover:shadow-md transition-all duration-300">
+              <a href="{{ route('lowongan.detail', $requirement->id) }}" class="block">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-[#EEF3FA] flex items-center justify-center">
+                      <i data-lucide="building" class="w-6 h-6 text-[#033566]"></i>
                     </div>
-                  </div>
-
-                  <!-- Content Section -->
-                  <div class="card-content">
-                    <!-- Company Info -->
-                    <div class="company-badge">
-                      <i class="bi bi-briefcase"></i>
-                      <span>{{ Str::limit($requirement->company ?? 'Kanwil Imigrasi Sumut', 30) }}</span>
-                    </div>
-
-                    <!-- Title -->
-                    <h3 class="card-title">{{ Str::limit($requirement->title ?? 'Program Magang', 60) }}</h3>
-
-                    <!-- Info Details -->
-                    <div class="card-details">
-                      <div class="detail-row">
-                        <i class="bi bi-geo-alt-fill"></i>
-                        <span>{{ Str::limit($requirement->location, 25) }}</span>
+                    <div>
+                      <div class="flex flex-wrap items-center gap-2 mb-1">
+                        <h3 class="font-semibold text-[#0A1F3F] text-base">
+                          {{ $requirement->posisi ?? 'Program Magang' }}
+                        </h3>
+                        @if($isOpen)
+                          <span
+                            class="inline-flex items-center gap-1 px-2 py-0.5 bg-green-50 text-green-600 text-[10px] font-semibold rounded-full border border-green-200">
+                            <span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span>
+                            Dibuka
+                          </span>
+                        @else
+                          <span
+                            class="inline-flex items-center gap-1 px-2 py-0.5 bg-red-50 text-red-600 text-[10px] font-semibold rounded-full border border-red-200">
+                            <span class="w-1.5 h-1.5 bg-red-500 rounded-full"></span>
+                            Ditutup
+                          </span>
+                        @endif
                       </div>
-                      <div class="detail-row">
-                        <i class="bi bi-calendar-week"></i>
-                        <span>{{ $requirement->period }}</span>
+                      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#6B7FA3]">
+                        <div class="flex items-center gap-1.5">
+                          <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                          <span>{{ $requirement->location ?? 'Kantor Imigrasi' }}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                          <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                          <span>{{ $requirement->period ?? 'Periode Magang' }}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                          <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                          <span>Deadline:
+                            {{ \Carbon\Carbon::parse($requirement->deadline)->translatedFormat('d M Y') }}</span>
+                        </div>
                       </div>
-                      <div class="detail-row">
-                        <i class="bi bi-people-fill"></i>
-                        <span>{{ $requirement->quota }} kuota • {{ $requirement->pendaftaranMagang->count() ?? 0 }}
-                          pendaftar</span>
-                      </div>
-                    </div>
-
-                    <!-- Deadline -->
-                    <div class="card-deadline">
-                      <i class="bi bi-clock-fill"></i>
-                      <span>Berakhir: {{ \Carbon\Carbon::parse($requirement->deadline)->translatedFormat('d M Y') }}</span>
-                    </div>
-
-                    <!-- Progress Bar -->
-                    @php
-                      $pendaftar = $requirement->pendaftaranMagang->count() ?? 0;
-                      $percentage = $requirement->quota > 0 ? min(($pendaftar / $requirement->quota) * 100, 100) : 0;
-                    @endphp
-                    <div class="card-progress">
-                      <div class="progress-bar">
-                        <div class="progress-fill" style="width: {{ $percentage }}%"></div>
-                      </div>
-                      <span class="progress-text">{{ number_format($percentage, 0) }}% terisi</span>
                     </div>
                   </div>
-
-                  <!-- Action Footer -->
-                  <div class="card-footer-action">
-                    <span class="view-detail-link">
-                      Lihat Detail <i class="bi bi-arrow-right"></i>
-                    </span>
+                  <div class="flex items-center gap-4 flex-shrink-0">
+                    <div class="text-right">
+                      <div class="text-sm font-semibold text-[#033566]">{{ $requirement->quota }} Kuota</div>
+                      <div class="text-[10px] text-[#6B7FA3]">{{ number_format($percentage, 0) }}% terisi</div>
+                    </div>
+                    <div
+                      class="inline-flex items-center gap-2 px-4 py-2 bg-[#033566] text-white text-sm font-semibold rounded-lg hover:bg-[#03305C] transition-all duration-300">
+                      Lihat
+                      <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-3 sm:ml-16">
+                  <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-[#033566] to-[#03305C] rounded-full transition-all duration-500"
+                      style="width: {{ $percentage }}%"></div>
                   </div>
                 </div>
               </a>
-            @endforeach
-          </div>
-
-          <!-- Pagination -->
-          <div class="pagination-container" data-aos="fade-up" data-aos-delay="300">
-            {{ $requirements->links('pagination::bootstrap-5') }}
-          </div>
-
-        @else
-          <!-- Empty State -->
-          <div class="empty-state" data-aos="fade-up">
-            <div class="empty-icon">
-              <i class="bi bi-inbox"></i>
             </div>
-            <h3>Tidak Ada Lowongan Tersedia</h3>
-            <p>Saat ini belum ada lowongan magang yang dibuka. Silakan cek kembali di lain waktu.</p>
-            <a href="{{ route('home') }}" class="btn-back-home">
-              <i class="bi bi-house-door"></i> Kembali ke Beranda
-            </a>
+          @endforeach
+        </div>
+
+        <!-- Pagination -->
+        <div class="mt-10 flex justify-center" data-aos="fade-up" data-aos-delay="150">
+          {{ $requirements->appends(request()->query())->links() }}
+        </div>
+      @else
+        <!-- Empty State -->
+        <div class="bg-white rounded-lg border border-slate-200 p-12 text-center" data-aos="fade-up">
+          <div class="flex flex-col items-center">
+            <div class="w-20 h-20 rounded-full bg-[#EEF3FA] flex items-center justify-center mb-4">
+              <i data-lucide="inbox" class="w-10 h-10 text-[#6B7FA3]"></i>
+            </div>
+            <h3 class="text-xl font-bold text-[#0A1F3F] mb-2">
+              @if(request('search') || request('jurusan'))
+                Tidak Ditemukan
+              @else
+                Belum Ada Lowongan
+              @endif
+            </h3>
+            <p class="text-[#6B7FA3] text-sm max-w-md mx-auto">
+              @if(request('search') || request('jurusan'))
+                Tidak ditemukan lowongan yang sesuai dengan pencarian Anda.
+              @else
+                Saat ini belum ada lowongan magang yang tersedia. Silakan cek kembali secara berkala.
+              @endif
+            </p>
+            @if(request('search') || request('jurusan'))
+              <div class="mt-6">
+                <a href="{{ route('daftar-magang') }}"
+                  class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#033566] text-white font-semibold text-sm rounded-lg hover:bg-[#03305C] transition-all shadow-sm">
+                  <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                  Reset Filter
+                </a>
+              </div>
+            @else
+              <div class="mt-6">
+                <a href="{{ route('home') }}"
+                  class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#033566] text-white font-semibold text-sm rounded-lg hover:bg-[#03305C] transition-all shadow-sm">
+                  <i data-lucide="home" class="w-4 h-4"></i>
+                  Kembali ke Beranda
+                </a>
+              </div>
+            @endif
           </div>
-        @endif
+        </div>
+      @endif
 
-      </div>
-    </section>
-
-  </main>
-
-  <footer id="footer" class="footer dark-background">
-    <div class="container copyright text-center">
-      <p>© <strong class="px-1 sitename">Pendaftaran Magang</strong> All Rights Reserved</p>
     </div>
-  </footer>
+  </div>
 
-  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i
-      class="bi bi-arrow-up-short"></i></a>
-  <div id="preloader"></div>
+  @push('scripts')
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        // Grid/List View Toggle
+        const gridViewBtn = document.getElementById('gridViewBtn');
+        const listViewBtn = document.getElementById('listViewBtn');
+        const gridView = document.getElementById('gridView');
+        const listView = document.getElementById('listView');
 
-  <script src="{{ asset('bootslander/assets/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
-  <script src="{{ asset('bootslander/assets/vendor/aos/aos.js') }}"></script>
-  <script src="{{ asset('bootslander/assets/vendor/glightbox/js/glightbox.min.js') }}"></script>
-  <script src="{{ asset('bootslander/assets/vendor/swiper/swiper-bundle.min.js') }}"></script>
-  <script src="{{ asset('Bootslander/assets/js/main.js') }}"></script>
+        function setGridView() {
+          gridView.classList.remove('hidden');
+          listView.classList.add('hidden');
+          gridViewBtn.classList.add('bg-[#033566]', 'text-white');
+          gridViewBtn.classList.remove('bg-white', 'border', 'border-slate-200', 'text-[#6B7FA3]');
+          listViewBtn.classList.remove('bg-[#033566]', 'text-white');
+          listViewBtn.classList.add('bg-white', 'border', 'border-slate-200', 'text-[#6B7FA3]');
+          localStorage.setItem('lowonganView', 'grid');
+        }
 
+        function setListView() {
+          gridView.classList.add('hidden');
+          listView.classList.remove('hidden');
+          listViewBtn.classList.add('bg-[#033566]', 'text-white');
+          listViewBtn.classList.remove('bg-white', 'border', 'border-slate-200', 'text-[#6B7FA3]');
+          gridViewBtn.classList.remove('bg-[#033566]', 'text-white');
+          gridViewBtn.classList.add('bg-white', 'border', 'border-slate-200', 'text-[#6B7FA3]');
+          localStorage.setItem('lowonganView', 'list');
+        }
 
-  <style>
-    /* Breadcrumb Section */
-    .breadcrumb-section {
-      padding: 60px 0 60px;
-      background: linear-gradient(135deg, var(--imigrasi-navy) 0%, var(--imigrasi-blue) 50%, var(--imigrasi-light-blue) 100%);
-      position: relative;
-      overflow: hidden;
-    }
+        if (gridViewBtn && listViewBtn && gridView && listView) {
+          gridViewBtn.addEventListener('click', setGridView);
+          listViewBtn.addEventListener('click', setListView);
 
-    .breadcrumb-section::before {
-      content: '';
-      position: absolute;
-      top: -50%;
-      right: -20%;
-      width: 100%;
-      height: 200%;
-      background: radial-gradient(circle, rgba(26, 204, 141, 0.15) 0%, transparent 70%);
-      pointer-events: none;
-    }
+          // Load saved preference
+          const savedView = localStorage.getItem('lowonganView');
+          if (savedView === 'list') {
+            setListView();
+          } else {
+            setGridView();
+          }
+        }
 
-    .breadcrumb-custom {
-      background: transparent;
-      padding: 0;
-      margin: 0 0 25px 0;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+        // Reinit Lucide icons
+        if (typeof lucide !== 'undefined') {
+          lucide.createIcons();
+        }
+      });
+    </script>
+  @endpush
 
-    .breadcrumb-custom .breadcrumb-item {
-      color: rgba(255, 255, 255, 0.8);
-      font-size: 14px;
-    }
-
-    .breadcrumb-custom .breadcrumb-item a {
-      color: #ffffff;
-      text-decoration: none;
-      transition: all 0.3s;
-    }
-
-    .breadcrumb-custom .breadcrumb-item a:hover {
-      color: var(--imigrasi-green);
-    }
-
-    .breadcrumb-custom .breadcrumb-item.active {
-      color: var(--imigrasi-green);
-    }
-
-    .breadcrumb-custom .breadcrumb-item+.breadcrumb-item::before {
-      content: "›";
-      color: rgba(255, 255, 255, 0.6);
-      padding: 0 8px;
-    }
-
-    .breadcrumb-title h1 {
-      color: white;
-      font-size: 42px;
-      font-weight: 800;
-      margin-bottom: 12px;
-      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
-    }
-
-    .breadcrumb-title p {
-      color: rgba(255, 255, 255, 0.9);
-      font-size: 18px;
-      margin: 0;
-    }
-
-    /* Daftar Lowongan Section */
-    .daftar-lowongan {
-      padding: 80px 0;
-      background: linear-gradient(135deg, #f8f9fe 0%, #ffffff 50%, #f8f9fe 100%);
-    }
-
-    /* Filter Header */
-    .filter-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 40px;
-      padding: 25px 30px;
-      background: var(--surface-color);
-      border-radius: 15px;
-      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
-      border: 2px solid #e8e8e8;
-    }
-
-    .stats-info {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 16px;
-      color: #555;
-    }
-
-    .stats-info i {
-      font-size: 24px;
-      color: var(--imigrasi-green);
-    }
-
-    .view-options {
-      display: flex;
-      gap: 10px;
-    }
-
-    .view-btn {
-      width: 42px;
-      height: 42px;
-      border: 2px solid #e0e0e0;
-      background: white;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all 0.3s;
-      color: #999;
-      font-size: 18px;
-    }
-
-    .view-btn:hover {
-      border-color: var(--imigrasi-light-blue);
-      color: var(--imigrasi-light-blue);
-    }
-
-    .view-btn.active {
-      background: var(--imigrasi-light-blue);
-      border-color: var(--imigrasi-light-blue);
-      color: white;
-    }
-
-    /* Grid Container - 4 kolom */
-    .lowongan-grid-container {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 30px;
-      margin-bottom: 50px;
-    }
-
-    /* Card Design */
-    .lowongan-grid-card {
-      background: var(--surface-color);
-      border-radius: 18px;
-      overflow: hidden;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-      transition: all 0.4s ease;
-      border: 2px solid #e8e8e8;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-    }
-
-    .lowongan-grid-card:hover {
-      transform: translateY(-8px);
-      box-shadow: 0 12px 35px rgba(7, 88, 187, 0.15);
-      border-color: var(--imigrasi-light-blue);
-    }
-
-    /* Badge Status */
-    .badge-container {
-      position: absolute;
-      top: 15px;
-      right: 15px;
-      z-index: 2;
-    }
-
-    .badge-status-open {
-      background: linear-gradient(135deg, #00d4aa 0%, #1acc8d 100%);
-      color: white;
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      box-shadow: 0 3px 10px rgba(26, 204, 141, 0.3);
-    }
-
-    .badge-status-closed {
-      background: linear-gradient(135deg, #ff6b6b 0%, #d63031 100%);
-      color: white;
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      box-shadow: 0 3px 10px rgba(214, 48, 49, 0.3);
-    }
-
-    /* Logo Section */
-    .card-logo-section {
-      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-      padding: 40px 20px 30px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .logo-circle-medium {
-      width: 85px;
-      height: 85px;
-      background: white;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-      border: 3px solid var(--imigrasi-light-blue);
-    }
-
-    .logo-circle-medium i {
-      font-size: 36px;
-      color: var(--imigrasi-light-blue);
-    }
-
-    /* Content */
-    .card-content {
-      padding: 22px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .company-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      background: color-mix(in srgb, var(--imigrasi-light-blue), transparent 95%);
-      border-radius: 8px;
-      width: fit-content;
-      margin-bottom: 12px;
-    }
-
-    .company-badge i {
-      font-size: 13px;
-      color: var(--imigrasi-light-blue);
-    }
-
-    .company-badge span {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--imigrasi-blue);
-    }
-
-    .card-title {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--heading-color);
-      margin-bottom: 16px;
-      line-height: 1.4;
-      min-height: 48px;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .card-details {
-      margin-bottom: 16px;
-    }
-
-    .detail-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      font-size: 13px;
-      color: #666;
-    }
-
-    .detail-row:last-child {
-      margin-bottom: 0;
-    }
-
-    .detail-row i {
-      font-size: 14px;
-      color: var(--imigrasi-green);
-      width: 18px;
-    }
-
-    .card-deadline {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 14px;
-      background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);
-      border-radius: 8px;
-      border-left: 3px solid #ff6b6b;
-      margin-bottom: 16px;
-    }
-
-    .card-deadline i {
-      font-size: 15px;
-      color: #ff6b6b;
-    }
-
-    .card-deadline span {
-      font-size: 12px;
-      font-weight: 600;
-      color: #d63031;
-    }
-
-    /* Progress */
-    .card-progress {
-      margin-top: auto;
-    }
-
-    .progress-bar {
-      width: 100%;
-      height: 8px;
-      background: #e0e0e0;
-      border-radius: 10px;
-      overflow: hidden;
-      margin-bottom: 6px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(to right, var(--imigrasi-green), var(--imigrasi-light-blue));
-      transition: width 0.5s ease;
-      border-radius: 10px;
-    }
-
-    .progress-text {
-      font-size: 11px;
-      color: #999;
-    }
-
-    /* Card Footer */
-    .card-footer-action {
-      padding: 18px 22px;
-      background: linear-gradient(135deg, #f8f9fe 0%, #ffffff 100%);
-      border-top: 2px solid #f0f0f0;
-    }
-
-    .view-detail-link {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      color: var(--imigrasi-light-blue);
-      font-weight: 600;
-      font-size: 14px;
-      transition: all 0.3s;
-    }
-
-    .lowongan-grid-card:hover .view-detail-link {
-      color: var(--imigrasi-green);
-      gap: 12px;
-    }
-
-    /* Pagination */
-    .pagination-container {
-      display: flex;
-      justify-content: center;
-      margin-top: 50px;
-    }
-
-    .pagination-container .pagination {
-      gap: 8px;
-    }
-
-    .pagination-container .page-link {
-      border: 2px solid #e0e0e0;
-      border-radius: 8px;
-      color: var(--imigrasi-blue);
-      padding: 10px 16px;
-      font-weight: 600;
-      transition: all 0.3s;
-    }
-
-    .pagination-container .page-link:hover {
-      background: var(--imigrasi-light-blue);
-      border-color: var(--imigrasi-light-blue);
-      color: white;
-    }
-
-    .pagination-container .page-item.active .page-link {
-      background: var(--imigrasi-blue);
-      border-color: var(--imigrasi-blue);
-      color: white;
-    }
-
-    /* Empty State */
-    .empty-state {
-      text-align: center;
-      padding: 80px 20px;
-    }
-
-    .empty-icon {
-      width: 120px;
-      height: 120px;
-      background: linear-gradient(135deg, var(--imigrasi-light-blue) 0%, var(--imigrasi-blue) 100%);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 30px;
-      box-shadow: 0 10px 30px rgba(7, 88, 187, 0.2);
-    }
-
-    .empty-icon i {
-      font-size: 55px;
-      color: white;
-    }
-
-    .empty-state h3 {
-      font-size: 28px;
-      font-weight: 700;
-      color: var(--heading-color);
-      margin-bottom: 15px;
-    }
-
-    .empty-state p {
-      font-size: 16px;
-      color: #666;
-      margin-bottom: 30px;
-    }
-
-    .btn-back-home {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 14px 30px;
-      background: var(--imigrasi-green);
-      color: white;
-      text-decoration: none;
-      border-radius: 25px;
-      font-weight: 600;
-      transition: all 0.3s;
-      box-shadow: 0 6px 20px rgba(26, 204, 141, 0.3);
-    }
-
-    .btn-back-home:hover {
-      background: #00d4aa;
-      transform: translateY(-3px);
-      box-shadow: 0 10px 30px rgba(26, 204, 141, 0.4);
-      color: white;
-    }
-
-    /* Responsive */
-    @media (max-width: 1400px) {
-      .lowongan-grid-container {
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
-
-    @media (max-width: 992px) {
-      .lowongan-grid-container {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 25px;
+  @push('styles')
+    <style>
+      /* Line clamp utility */
+      .line-clamp-1 {
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
       }
 
-      .breadcrumb-title h1 {
-        font-size: 32px;
+      .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
       }
 
-      .breadcrumb-title p {
-        font-size: 16px;
+      /* Pagination styling */
+      nav[role="navigation"] .flex {
+        justify-content: center;
+        gap: 6px;
       }
 
-      .filter-header {
-        flex-direction: column;
-        gap: 15px;
+      nav[role="navigation"] .rounded-md {
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+        background: white;
+        color: #0A1F3F;
+        font-weight: 500;
+        transition: all 0.2s;
+        min-width: 36px;
         text-align: center;
       }
-    }
 
-    @media (max-width: 576px) {
-      .lowongan-grid-container {
-        grid-template-columns: 1fr;
-        gap: 20px;
+      nav[role="navigation"] .rounded-md:hover:not(.active) {
+        background: #EEF3FA;
+        border-color: #033566;
+        color: #033566;
       }
 
-      .breadcrumb-title h1 {
-        font-size: 26px;
+      nav[role="navigation"] .active {
+        background: #033566;
+        border-color: #033566;
+        color: white;
       }
 
-      .card-title {
-        font-size: 16px;
-        min-height: auto;
+      nav[role="navigation"] .relative .flex {
+        gap: 6px;
       }
+    </style>
+  @endpush
 
-      .logo-circle-medium {
-        width: 70px;
-        height: 70px;
-      }
-
-      .logo-circle-medium i {
-        font-size: 30px;
-      }
-    }
-  </style>
-
-</body>
-
-</html>
+@endsection

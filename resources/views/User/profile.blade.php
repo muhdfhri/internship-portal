@@ -1,13 +1,21 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="bg-[#F4F7FB] min-h-screen py-12">
+    <div class="bg-[#F4F7FB] min-h-screen pt-24 pb-12">
         <div class="container mx-auto px-6 max-w-6xl">
 
             <!-- Header -->
-            <div class="mb-8" data-aos="fade-up">
-                <h1 class="font-heading text-3xl font-bold text-[#0A1F3F]">Profil Saya</h1>
-                <p class="text-[#6B7FA3] mt-2">Kelola informasi akun dan keamanan Anda</p>
+            <div class="bg-white rounded-2xl border border-[rgba(3,53,102,0.08)] shadow-sm p-6 mb-6 hover:shadow-md transition-all duration-300"
+                data-aos="fade-up">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-[#033566]/10 rounded-xl flex items-center justify-center">
+                        <i data-lucide="user-circle" class="w-5 h-5 text-[#033566]"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-heading text-xl font-bold text-[#0A1F3F]">Profil Saya</h1>
+                        <p class="text-[#6B7FA3] text-[13px] mt-0.5">Kelola informasi akun dan keamanan Anda</p>
+                    </div>
+                </div>
             </div>
 
             <div class="grid lg:grid-cols-3 gap-8">
@@ -35,6 +43,10 @@
                                 <span
                                     class="font-semibold text-[#0A1F3F]">{{ Auth::user()->created_at->translatedFormat('d F Y') }}</span>
                             </div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-[#6B7FA3]">No. HP / WA</span>
+                                <span class="font-semibold text-[#0A1F3F]">{{ Auth::user()->no_hp ?? '-' }}</span>
+                            </div>
                             <div class="flex justify-between text-sm">
                                 <span class="text-[#6B7FA3]">Status Akun</span>
                                 <span class="font-semibold text-green-600">Aktif</span>
@@ -46,22 +58,6 @@
                 <!-- Main Content - Forms -->
                 <div class="lg:col-span-2 space-y-6" data-aos="fade-left">
 
-                    <!-- Success/Error Messages -->
-                    @if(session('success'))
-                        <div class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl">
-                            {{ session('success') }}
-                        </div>
-                    @endif
-
-                    @if($errors->any())
-                        <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl">
-                            <ul class="list-disc list-inside">
-                                @foreach($errors->all() as $error)
-                                    <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
 
                     <!-- Form Informasi Profil -->
                     <div class="bg-white rounded-2xl shadow-sm border border-[rgba(3,53,102,0.08)] p-6">
@@ -92,19 +88,11 @@
                             </div>
 
                             <div>
-                                <label for="phone" class="block text-sm font-semibold text-[#0A1F3F] mb-2">Nomor
-                                    Telepon</label>
-                                <input type="text" name="phone" id="phone"
-                                    value="{{ old('phone', Auth::user()->phone ?? '') }}" placeholder="Contoh: 081234567890"
-                                    class="w-full px-4 py-3 border border-[rgba(3,53,102,0.15)] rounded-xl focus:outline-none focus:border-[#033566] focus:ring-2 focus:ring-[#033566]/20 transition-all">
-                            </div>
-
-                            <div>
-                                <label for="institution" class="block text-sm font-semibold text-[#0A1F3F] mb-2">Asal
-                                    Institusi / Kampus</label>
-                                <input type="text" name="institution" id="institution"
-                                    value="{{ old('institution', Auth::user()->institution ?? '') }}"
-                                    placeholder="Contoh: Universitas Sumatera Utara"
+                                <label for="no_hp" class="block text-sm font-semibold text-[#0A1F3F] mb-2">Nomor
+                                    Telepon / WhatsApp</label>
+                                <input type="tel" name="no_hp" id="no_hp"
+                                    value="{{ old('no_hp', Auth::user()->no_hp ?? '') }}" placeholder="Contoh: 081234567890"
+                                    oninput="this.value = this.value.replace(/[^0-9+]/g, '')"
                                     class="w-full px-4 py-3 border border-[rgba(3,53,102,0.15)] rounded-xl focus:outline-none focus:border-[#033566] focus:ring-2 focus:ring-[#033566]/20 transition-all">
                             </div>
 

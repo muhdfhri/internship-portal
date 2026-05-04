@@ -4482,10 +4482,10 @@ textarea.form-control-lg {
   margin-right: calc(-0.5 * var(--bs-card-cap-padding-x));
   border-bottom: 0;
 }
-.card-header-tabs .nav-link.active {
+/* .card-header-tabs .nav-link.active {
   background-color: var(--bs-card-bg);
   border-bottom-color: var(--bs-card-bg);
-}
+} */
 
 .card-header-pills {
   margin-left: calc(-0.5 * var(--bs-card-cap-padding-x));

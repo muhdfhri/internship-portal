@@ -15,7 +15,7 @@
                 <p class="text-[#6B7FA3] text-base leading-relaxed mb-8">
                     Tidak menemukan jawaban yang Anda cari? Hubungi kami langsung melalui kontak di bawah.
                 </p>
-                <a href="#maps"
+                <a href="https://wa.me/6281161603033?text=Halo%20Sahabat%20Mido%20%F0%9F%91%8B%20Saya%20Mau%20Bertanya%20Mengenai%20Magang%20di%20kantor%20wilayah%20direktorat%20jenderal%20imigrasi%20sumatera%20utara%3F"
                     class="inline-flex items-center gap-2 text-[#033566] font-semibold text-sm border border-[rgba(3,53,102,0.2)] px-5 py-2.5 rounded-full hover:bg-[#033566] hover:text-white hover:border-[#033566] transition-all duration-300">
                     Hubungi Kami
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"

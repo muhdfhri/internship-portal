@@ -94,6 +94,30 @@
                 </div>
                 <div class="detail-item"><strong>Durasi:</strong> {{ $pengajuan->durasi }} Hari</div>
             </div>
+
+            @if($pengajuan->anggota && $pengajuan->anggota->count() > 0)
+                <div class="detail-box">
+                    <h2 style="margin-bottom: 15px;">Daftar Anggota Kelompok</h2>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+                        <thead>
+                            <tr style="background-color: #e2e8f0; text-align: left;">
+                                <th style="padding: 10px; border: 1px solid #cbd5e1;">Nama</th>
+                                <th style="padding: 10px; border: 1px solid #cbd5e1;">Jurusan</th>
+                                <th style="padding: 10px; border: 1px solid #cbd5e1;">Email</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($pengajuan->anggota as $anggota)
+                                <tr>
+                                    <td style="padding: 10px; border: 1px solid #cbd5e1;">{{ $anggota->nama_anggota }}</td>
+                                    <td style="padding: 10px; border: 1px solid #cbd5e1;">{{ $anggota->jurusan_anggota }}</td>
+                                    <td style="padding: 10px; border: 1px solid #cbd5e1;">{{ $anggota->email_anggota }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
             
             <p>Silakan login ke dashboard untuk melihat informasi lebih lanjut atau mengunduh bukti penerimaan jika tersedia.</p>
             
@@ -107,7 +131,7 @@
         </div>
         
         <div class="footer">
-            <p>Email ini dikirim secara otomatis oleh sistem SiAMang. Mohon tidak membalas email ini.</p>
+            <p>Email ini dikirim secara otomatis oleh sistem AMang. Mohon tidak membalas email ini.</p>
             <p>&copy; {{ date('Y') }} {{ config('app.name') }}. All rights reserved.</p>
         </div>
     </div>

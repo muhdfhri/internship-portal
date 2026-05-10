@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#033566">
-    <title>Verifikasi OTP - SiAMang</title>
+    <title>Verifikasi OTP - AMang</title>
 
     <link rel="icon" type="image/png" href="{{ asset('images/logo-favicon.png') }}">
     <link rel="shortcut icon" href="{{ asset('images/logo-favicon.png') }}">
@@ -585,7 +585,7 @@
                     <div class="carousel-brand-logo">
                         <img src="{{ asset('images/logo-favicon.png') }}" alt="Logo Imigrasi">
                     </div>
-                    <span class="carousel-brand-name">SiAMang</span>
+                    <span class="carousel-brand-name">AMang</span>
                 </div>
 
                 <div class="carousel-content">
@@ -615,7 +615,7 @@
                     <div class="mobile-brand-logo">
                         <img src="{{ asset('images/logo-favicon.png') }}" alt="Logo">
                     </div>
-                    <h2>SiAMang</h2>
+                    <h2>AMang</h2>
                 </div>
 
                 <!-- Icon -->

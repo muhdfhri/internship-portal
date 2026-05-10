@@ -207,7 +207,8 @@
         <span class="text-sm font-semibold text-[#BD934C] tracking-wide uppercase">Alur Pendaftaran</span>
         <h2 class="font-heading text-3xl md:text-4xl font-bold text-[#0A1F3F] mt-2 mb-3">Mudah &amp; Cepat</h2>
         <p class="text-[#6B7FA3] max-w-xl text-base leading-relaxed">
-          Ikuti 4 langkah mudah untuk memulai perjalanan magang Anda di Kantor Imigrasi Sumatera Utara.
+          Ikuti 4 langkah mudah untuk memulai perjalanan magang Anda di Kantor Wilayah Direktorat Jenderal Imigrasi
+          Sumatera Utara.
         </p>
       </div>
 

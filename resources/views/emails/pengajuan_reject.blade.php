@@ -45,6 +45,12 @@
             margin: 20px 0;
             border-left: 4px solid #dc2626;
         }
+        .detail-box {
+            background-color: #f1f5f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
         .footer {
             padding: 20px;
             font-size: 12px;
@@ -84,6 +90,30 @@
                     <p style="margin-bottom: 0; font-size: 14px; color: #991b1b;">{{ $pengajuan->alasan_penolakan }}</p>
                 </div>
             @endif
+
+            @if($pengajuan->anggota && $pengajuan->anggota->count() > 0)
+                <div class="detail-box" style="background-color: #f1f5f9; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                    <h2 style="margin-top: 0; font-size: 18px; color: #334155;">Data Anggota yang Diajukan</h2>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+                        <thead>
+                            <tr style="background-color: #e2e8f0; text-align: left;">
+                                <th style="padding: 10px; border: 1px solid #cbd5e1;">Nama</th>
+                                <th style="padding: 10px; border: 1px solid #cbd5e1;">Jurusan</th>
+                                <th style="padding: 10px; border: 1px solid #cbd5e1;">Email</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($pengajuan->anggota as $anggota)
+                                <tr>
+                                    <td style="padding: 10px; border: 1px solid #cbd5e1;">{{ $anggota->nama_anggota }}</td>
+                                    <td style="padding: 10px; border: 1px solid #cbd5e1;">{{ $anggota->jurusan_anggota }}</td>
+                                    <td style="padding: 10px; border: 1px solid #cbd5e1;">{{ $anggota->email_anggota }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
             
             <p>Jangan berkecil hati, Anda dapat mencoba mengajukan kembali di waktu yang akan datang atau untuk periode yang berbeda.</p>
             
@@ -97,7 +127,7 @@
         </div>
         
         <div class="footer">
-            <p>Email ini dikirim secara otomatis oleh sistem SiAMang. Mohon tidak membalas email ini.</p>
+            <p>Email ini dikirim secara otomatis oleh sistem AMang. Mohon tidak membalas email ini.</p>
             <p>&copy; {{ date('Y') }} {{ config('app.name') }}. All rights reserved.</p>
         </div>
     </div>

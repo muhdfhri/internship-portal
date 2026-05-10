@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#033566">
-    <title>Masuk - SiAMang</title>
+    <title>Masuk - AMang</title>
 
     <link rel="icon" type="image/png" href="{{ asset('images/logo-favicon.png') }}">
     <link rel="shortcut icon" href="{{ asset('images/logo-favicon.png') }}">
@@ -616,7 +616,7 @@
                     <div class="carousel-brand-logo">
                         <img src="{{ asset('images/logo-favicon.png') }}" alt="Logo Imigrasi">
                     </div>
-                    <span class="carousel-brand-name">SiAMang</span>
+                    <span class="carousel-brand-name">AMang</span>
                 </div>
 
                 <!-- Bottom content -->
@@ -631,7 +631,8 @@
                     </h2>
 
                     <p class="carousel-sub" id="carouselSub">
-                        Daftarkan dirimu dalam program magang di Kantor Wilayah Ditjen Imigrasi Sumatera Utara.
+                        Daftarkan dirimu dalam program magang di Kantor Wilayah Direktorat Jenderal Imigrasi Sumatera
+                        Utara.
                     </p>
 
                     <div class="carousel-dots">
@@ -649,12 +650,12 @@
                     <div class="mobile-brand-logo">
                         <img src="{{ asset('images/logo-favicon.png') }}" alt="Logo">
                     </div>
-                    <h2>SiAMang</h2>
+                    <h2>AMang</h2>
                 </div>
 
                 <div class="form-head">
                     <h1>Selamat Datang!</h1>
-                    <p>Masuk ke akun SiAMang Anda untuk melanjutkan</p>
+                    <p>Masuk ke akun AMang Anda untuk melanjutkan</p>
                 </div>
 
                 @if($errors->any())
@@ -727,7 +728,7 @@
             {
                 badge: 'Program Magang',
                 heading: 'Mulai Karir Impianmu\nBersama Imigrasi',
-                sub: 'Daftarkan dirimu dalam program magang di Kantor Wilayah Ditjen Imigrasi Sumatera Utara.'
+                sub: 'Daftarkan dirimu dalam program magang di Kantor Wilayah Direktorat Jenderal Imigrasi Sumatera Utara.'
             },
             {
                 badge: 'Pengalaman Profesional',
@@ -736,7 +737,7 @@
             },
             {
                 badge: 'Bersertifikat Nasional',
-                heading: 'Diakui Ditjen\nImigrasi Republik Indonesia',
+                heading: 'Diakui Direktorat Jenderal\nImigrasi Republik Indonesia',
                 sub: 'Sertifikat magang yang diakui dan ditandatangani pimpinan Kantor Wilayah Direktorat Jenderal Imigrasi Sumatera Utara Imigrasi Sumut.'
             }
         ];

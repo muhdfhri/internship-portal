@@ -95,7 +95,7 @@
 <body>
     <div class="header">
         <h1>{{ $title }}</h1>
-        <p>Sistem Informasi Anak Magang (SiAMang)</p>
+        <p>Aplikasi Anak Magang (AMang)</p>
         <p>Dicetak pada: {{ now()->translatedFormat('d F Y H:i') }}</p>
     </div>
 
@@ -144,7 +144,7 @@
     </table>
 
     <div class="footer">
-        Dokumen ini dihasilkan secara otomatis oleh Sistem SiAMang.
+        Dokumen ini dihasilkan secara otomatis oleh Sistem AMang.
     </div>
 </body>
 

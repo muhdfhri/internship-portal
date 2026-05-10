@@ -6,8 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>SiAMang - Sistem Informasi Anak Magang</title>
-    <meta name="description" content="Pendaftaran Magang untuk mahasiswa di Kantor Wilayah Imigrasi Sumatera Utara">
+    <title>AMANG - Aplikasi Anak Magang</title>
+    <meta name="description"
+        content="Pendaftaran Magang untuk mahasiswa di Kantor Wilayah Direktorat Jenderal Imigrasi Sumatera Utara">
     <meta name="keywords" content="Magang, Pendaftaran, Imigrasi, Sumatera Utara">
 
     <!-- Favicon -->

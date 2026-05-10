@@ -169,7 +169,7 @@ class PengajuanMagangResource extends Resource
                                 ->color('info')
                                 ->disabled(fn($get) => $get('status') === 'pending')
                                 ->visible(fn($record) => $record !== null)
-                                ->action(function ($record, $data) {
+                                ->action(function ($record, Forms\Get $get) {
                                     if (!$record || !$record->user) {
                                         Notification::make()
                                             ->title('Gagal')
@@ -180,25 +180,30 @@ class PengajuanMagangResource extends Resource
                                     }
 
                                     try {
-                                        // Update status record dengan data terbaru dari form sebelum kirim email
+                                        // Ambil data terbaru dari form menggunakan $get
+                                        $status = $get('status');
+                                        $alasanPenolakan = $get('alasan_penolakan');
+                                        $disetujuiPada = $get('disetujui_pada');
+
+                                        // Update record dengan data terbaru dari form sebelum kirim email
                                         $record->update([
-                                            'status' => $data['status'],
-                                            'alasan_penolakan' => $data['alasan_penolakan'] ?? null,
-                                            'disetujui_pada' => $data['disetujui_pada'] ?? $record->disetujui_pada,
+                                            'status' => $status,
+                                            'alasan_penolakan' => $alasanPenolakan,
+                                            'disetujui_pada' => $disetujuiPada,
                                         ]);
 
                                         Mail::to($record->user->email)->send(new PengajuanMagangStatusMail($record));
 
                                         Notification::make()
-                                            ->title('Email Berhasil Dikirim')
-                                            ->body('Notifikasi email telah dikirim ke ' . $record->user->email)
                                             ->success()
+                                            ->title('Notifikasi Terkirim')
+                                            ->body("Email status berhasil dikirim ke {$record->user->email}")
                                             ->send();
                                     } catch (\Exception $e) {
                                         Notification::make()
+                                            ->danger()
                                             ->title('Gagal Mengirim Email')
                                             ->body('Terjadi kesalahan: ' . $e->getMessage())
-                                            ->danger()
                                             ->send();
                                     }
                                 })

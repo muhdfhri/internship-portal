@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#033566">
-    <title>Daftar - SiAMang</title>
+    <title>Daftar - AMang</title>
 
     <link rel="icon" type="image/png" href="{{ asset('images/logo-favicon.png') }}">
     <link rel="shortcut icon" href="{{ asset('images/logo-favicon.png') }}">
@@ -553,7 +553,7 @@
                     <div class="carousel-brand-logo">
                         <img src="{{ asset('images/logo-favicon.png') }}" alt="Logo Imigrasi">
                     </div>
-                    <span class="carousel-brand-name">SiAMang</span>
+                    <span class="carousel-brand-name">AMang</span>
                 </div>
 
                 <div class="carousel-content">
@@ -565,7 +565,8 @@
                         Bergabunglah &amp;<br>Raih Pengalaman Terbaik
                     </h2>
                     <p class="carousel-sub" id="carouselSub">
-                        Buat akun dan mulai daftarkan dirimu ke program magang resmi Kantor Imigrasi Sumatera Utara.
+                        Buat akun dan mulai daftarkan dirimu ke program magang resmi Kantor Wilayah Direktorat Jenderal
+                        Imigrasi Sumatera Utara.
                     </p>
                     <div class="carousel-dots">
                         <button class="c-dot active" data-idx="0" aria-label="Slide 1"></button>
@@ -582,7 +583,7 @@
                     <div class="mobile-brand-logo">
                         <img src="{{ asset('images/logo-favicon.png') }}" alt="Logo">
                     </div>
-                    <h2>SiAMang</h2>
+                    <h2>AMang</h2>
                 </div>
 
                 <div class="form-head">
@@ -706,7 +707,7 @@
             {
                 badge: 'Daftar Sekarang',
                 heading: 'Bergabunglah &\nRaih Pengalaman Terbaik',
-                sub: 'Buat akun dan mulai daftarkan dirimu ke program magang resmi Kantor Imigrasi Sumatera Utara.'
+                sub: 'Buat akun dan mulai daftarkan dirimu ke program magang resmi Kantor Wilayah Direktorat Jenderal Imigrasi Sumatera Utara.'
             },
             {
                 badge: 'Pengalaman Profesional',
@@ -715,8 +716,8 @@
             },
             {
                 badge: 'Bersertifikat Nasional',
-                heading: 'Sertifikat Resmi\nDitjen Imigrasi RI',
-                sub: 'Sertifikat magang resmi yang diakui dan ditandatangani pimpinan Kanwil Imigrasi Sumut.'
+                heading: 'Sertifikat Resmi\nDirektorat Jenderal Imigrasi RI',
+                sub: 'Sertifikat magang resmi yang diakui dan ditandatangani pimpinan Kantor Wilayah Direktorat Jenderal Imigrasi Sumatera Utara.'
             }
         ];
 

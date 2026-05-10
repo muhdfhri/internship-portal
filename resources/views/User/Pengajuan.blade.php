@@ -90,7 +90,7 @@
                         </div>
                         <span
                             class="px-3 py-1 rounded-full text-xs font-bold
-                                            {{ $pengajuan->status === 'pending' ? 'bg-yellow-100 text-yellow-700' : ($pengajuan->status === 'disetujui' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700') }}">
+                                                    {{ $pengajuan->status === 'pending' ? 'bg-yellow-100 text-yellow-700' : ($pengajuan->status === 'disetujui' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700') }}">
                             @if($pengajuan->status === 'pending') ⏳ Menunggu
                             @elseif($pengajuan->status === 'disetujui') ✓ Disetujui
                             @else ✗ Ditolak
@@ -355,7 +355,7 @@
                                     <h5 class="font-bold text-[#0A1F3F] text-sm flex items-center gap-2">
                                         <i data-lucide="users" class="w-4 h-4 text-[#033566]"></i> Data Anggota
                                     </h5>
-                                    <p class="text-xs text-[#6B7FA3] mt-0.5">Tambahkan anggota kelompok (maks. 6 orang)</p>
+                                    <p class="text-xs text-[#6B7FA3] mt-0.5">Tambahkan anggota kelompok (maks. 10 orang)</p>
                                 </div>
                                 <button type="button" onclick="tambahAnggota()"
                                     class="flex items-center gap-2 px-4 py-2 bg-white border border-[rgba(3,53,102,0.2)] text-[#033566] font-semibold text-xs rounded-xl hover:bg-[#EEF3FA] transition-all">
@@ -457,8 +457,8 @@
         let anggotaCount = 0;
 
         function tambahAnggota() {
-            if (anggotaCount >= 6) {
-                alert('Maksimal 6 anggota');
+            if (anggotaCount >= 10) {
+                alert('Maksimal 10 anggota');
                 return;
             }
             anggotaCount++;
@@ -469,35 +469,35 @@
             div.className = 'anggota-card bg-white rounded-xl p-4 border border-[#E2E8F4]';
             div.id = `anggota-${idx}`;
             div.innerHTML = `
-                                        <div class="flex justify-between items-center mb-3">
-                                            <span class="text-xs font-bold text-[#033566] uppercase tracking-wider">Anggota ${idx}</span>
-                                            <button type="button" onclick="hapusAnggota(${idx})" class="w-7 h-7 bg-red-50 text-red-500 rounded-lg flex items-center justify-center hover:bg-red-100 transition-all text-xs">
-                                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                                            </button>
-                                        </div>
-                                        <div class="grid grid-cols-2 gap-3 mb-3">
-                                            <div>
-                                                <label class="f-label">Nama Lengkap *</label>
-                                                <input type="text" name="anggota[${idx}][nama_anggota]" class="f-input" placeholder="Nama lengkap" required>
+                                            <div class="flex justify-between items-center mb-3">
+                                                <span class="text-xs font-bold text-[#033566] uppercase tracking-wider">Anggota ${idx}</span>
+                                                <button type="button" onclick="hapusAnggota(${idx})" class="w-7 h-7 bg-red-50 text-red-500 rounded-lg flex items-center justify-center hover:bg-red-100 transition-all text-xs">
+                                                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                                </button>
+                                            </div>
+                                            <div class="grid grid-cols-2 gap-3 mb-3">
+                                                <div>
+                                                    <label class="f-label">Nama Lengkap *</label>
+                                                    <input type="text" name="anggota[${idx}][nama_anggota]" class="f-input" placeholder="Nama lengkap" required>
+                                                </div>
+                                                <div>
+                                                    <label class="f-label">NIM / NIS</label>
+                                                    <input type="text" name="anggota[${idx}][nim_anggota]" class="f-input" placeholder="Nomor induk">
+                                                </div>
+                                                <div>
+                                                    <label class="f-label">Jurusan *</label>
+                                                    <input type="text" name="anggota[${idx}][jurusan_anggota]" class="f-input" placeholder="Program studi" required>
+                                                </div>
+                                                <div>
+                                                    <label class="f-label">Email</label>
+                                                    <input type="email" name="anggota[${idx}][email_anggota]" class="f-input" placeholder="email@contoh.com">
+                                                </div>
                                             </div>
                                             <div>
-                                                <label class="f-label">NIM / NIS</label>
-                                                <input type="text" name="anggota[${idx}][nim_anggota]" class="f-input" placeholder="Nomor induk">
+                                                <label class="f-label">No. HP</label>
+                                                <input type="text" name="anggota[${idx}][no_hp_anggota]" class="f-input" placeholder="08xxxxxxxxxx">
                                             </div>
-                                            <div>
-                                                <label class="f-label">Jurusan *</label>
-                                                <input type="text" name="anggota[${idx}][jurusan_anggota]" class="f-input" placeholder="Program studi" required>
-                                            </div>
-                                            <div>
-                                                <label class="f-label">Email</label>
-                                                <input type="email" name="anggota[${idx}][email_anggota]" class="f-input" placeholder="email@contoh.com">
-                                            </div>
-                                        </div>
-                                        <div>
-                                            <label class="f-label">No. HP</label>
-                                            <input type="text" name="anggota[${idx}][no_hp_anggota]" class="f-input" placeholder="08xxxxxxxxxx">
-                                        </div>
-                                    `;
+                                        `;
             document.getElementById('anggota-container').appendChild(div);
         }
 

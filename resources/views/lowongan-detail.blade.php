@@ -113,7 +113,7 @@
             </h2>
             <p class="text-[#6B7FA3] text-sm flex items-center gap-2">
               <i data-lucide="briefcase" class="w-4 h-4"></i>
-              {{ $requirement->location ?? 'Kantor Wilayah Imigrasi Sumatera Utara' }}
+              {{ $requirement->location ?? 'Kantor Wilayah Direktorat Jenderal Imigrasi Sumatera Utara' }}
             </p>
             @if($requirement->jurusan)
               <div class="mt-3 flex flex-wrap gap-2">

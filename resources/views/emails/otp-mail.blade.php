@@ -6,110 +6,110 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Verifikasi OTP</title>
     <style>
-    body {
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        line-height: 1.6;
-        color: #333;
-        background-color: #f9f9f9;
-        margin: 0;
-        padding: 0;
-    }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f9f9f9;
+            margin: 0;
+            padding: 0;
+        }
 
-    .container {
-        max-width: 600px;
-        margin: 30px auto;
-        padding: 30px;
-        background-color: #ffffff;
-        border-radius: 12px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    }
+        .container {
+            max-width: 600px;
+            margin: 30px auto;
+            padding: 30px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
 
-    .header {
-        text-align: center;
-        margin-bottom: 30px;
-        padding-bottom: 20px;
-        border-bottom: 1px solid #eee;
-    }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
 
-    .logo {
-        width: 120px;
-        height: 40px;
-        background-color: #4e73df;
-        color: white;
-        margin: 0 auto 20px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 6px;
-        font-weight: bold;
-    }
+        .logo {
+            width: 120px;
+            height: 40px;
+            background-color: #4e73df;
+            color: white;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            font-weight: bold;
+        }
 
-    h2 {
-        color: #2c3e50;
-        margin-top: 0;
-        font-size: 24px;
-    }
+        h2 {
+            color: #2c3e50;
+            margin-top: 0;
+            font-size: 24px;
+        }
 
-    .content {
-        padding: 0 10px;
-    }
+        .content {
+            padding: 0 10px;
+        }
 
-    .otp-container {
-        background-color: #f1f7ff;
-        border-radius: 8px;
-        padding: 20px;
-        text-align: center;
-        margin: 30px 0;
-        border-left: 4px solid #4e73df;
-    }
+        .otp-container {
+            background-color: #f1f7ff;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            margin: 30px 0;
+            border-left: 4px solid #4e73df;
+        }
 
-    .otp-code {
-        font-size: 32px;
-        font-weight: bold;
-        letter-spacing: 4px;
-        color: #4e73df;
-        margin: 10px 0;
-    }
+        .otp-code {
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: 4px;
+            color: #4e73df;
+            margin: 10px 0;
+        }
 
-    .timer {
-        color: #e74c3c;
-        font-size: 14px;
-        margin-top: 10px;
-    }
+        .timer {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 10px;
+        }
 
-    .footer {
-        text-align: center;
-        margin-top: 30px;
-        padding-top: 20px;
-        border-top: 1px solid #eee;
-        color: #7f8c8d;
-        font-size: 14px;
-    }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
 
-    .button {
-        display: inline-block;
-        background-color: #4e73df;
-        color: white;
-        padding: 12px 24px;
-        text-decoration: none;
-        border-radius: 6px;
-        font-weight: bold;
-        margin-top: 20px;
-        transition: background-color 0.3s;
-    }
+        .button {
+            display: inline-block;
+            background-color: #4e73df;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+        }
 
-    .button:hover {
-        background-color: #3a5fc8;
-    }
+        .button:hover {
+            background-color: #3a5fc8;
+        }
 
-    .note {
-        background-color: #fff9e6;
-        border-left: 4px solid #f1c40f;
-        padding: 10px 15px;
-        margin-top: 20px;
-        border-radius: 4px;
-        font-size: 14px;
-    }
+        .note {
+            background-color: #fff9e6;
+            border-left: 4px solid #f1c40f;
+            padding: 10px 15px;
+            margin-top: 20px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
     </style>
 </head>
 
@@ -117,8 +117,8 @@
     <div class="container">
         <div class="header">
             <div class="text-container d-flex flex-column align-items-start ms-2">
-                <h1 class="sitename">SiAMang</h1>
-                <span class="description-title">Sistem Informasi Anak Magang</span>
+                <h1 class="sitename">AMang</h1>
+                <span class="description-title">Aplikasi Anak Magang</span>
             </div>
             <h2>Verifikasi OTP</h2>
         </div>

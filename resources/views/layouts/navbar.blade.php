@@ -14,8 +14,8 @@
                     class="h-9 w-auto rounded-lg transition-transform duration-300 group-hover:scale-105">
                 <div class="flex flex-col leading-tight">
                     <span
-                        class="font-heading text-[17px] font-extrabold bg-gradient-to-r from-[#06213E] to-[#06213E]/80 bg-clip-text text-transparent tracking-tight">SiAMang</span>
-                    <span class="text-[10px] text-[#6B7FA3] font-normal tracking-wide">Sistem Informasi Anak
+                        class="font-heading text-[17px] font-extrabold bg-gradient-to-r from-[#06213E] to-[#06213E]/80 bg-clip-text text-transparent tracking-tight">AMang</span>
+                    <span class="text-[10px] text-[#6B7FA3] font-normal tracking-wide">Aplikasi Anak
                         Magang</span>
                 </div>
             </a>

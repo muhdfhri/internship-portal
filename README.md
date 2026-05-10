@@ -1,4 +1,4 @@
-# SiAMang - Sistem Informasi Anak Magang
+# AMANG - Aplikasi Anak Magang
 
 [![Laravel Version](https://img.shields.io/badge/Laravel-11.x-red.svg)](https://laravel.com)
 [![PHP Version](https://img.shields.io/badge/PHP-8.3%2B-blue.svg)](https://php.net)
@@ -8,7 +8,7 @@
 
 ## 📋 Tentang Aplikasi
 
-**SiAMang** (Sistem Informasi Anak Magang) adalah platform manajemen pendaftaran magang berbasis web yang dibangun untuk memudahkan mahasiswa dalam mendaftar program magang di Kantor Wilayah Imigrasi Sumatera Utara. Aplikasi ini menyediakan dua jalur pendaftaran: **Lowongan Magang Resmi** dan **Pengajuan Magang Mandiri**.
+**AMang** (Aplikasi Anak Magang) adalah platform manajemen pendaftaran magang berbasis web yang dibangun untuk memudahkan mahasiswa dalam mendaftar program magang di Kantor Wilayah Direktorat Jenderal Imigrasi Sumatera Utara. Aplikasi ini menyediakan dua jalur pendaftaran: **Lowongan Magang Resmi** dan **Pengajuan Magang Mandiri**.
 
 ### 🎯 Tujuan
 

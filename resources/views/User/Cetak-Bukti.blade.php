@@ -41,7 +41,7 @@
                             </div>
                         </div>
                         <h1 class="text-lg font-bold text-[#033566] mt-2">BUKTI PENDAFTARAN MAGANG</h1>
-                        <p class="text-[11px] text-gray-500 mt-1">Sistem Informasi Anak Magang (SiAMang)</p>
+                        <p class="text-[11px] text-gray-500 mt-1">Aplikasi Anak Magang (AMang)</p>
                     </div>
 
                     <!-- Nomor dan Tanggal -->
@@ -129,7 +129,8 @@
                                 <div class="text-gray-500 text-[10px] mb-0.5">Durasi</div>
                                 <div class="font-medium">
                                     {{ \Carbon\Carbon::parse($pendaftaran->tanggal_mulai)->diffInDays($pendaftaran->tanggal_selesai) + 1 }}
-                                    Hari</div>
+                                    Hari
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -192,7 +193,7 @@
                     <!-- Footer -->
                     <div class="mt-6 pt-4 border-t border-gray-200 text-center">
                         <p class="text-[9px] text-gray-400">
-                            Dokumen ini dibuat secara otomatis oleh sistem SiAMang<br>
+                            Dokumen ini dibuat secara otomatis oleh sistem AMang<br>
                             dan merupakan bukti sah pendaftaran magang.
                         </p>
                     </div>

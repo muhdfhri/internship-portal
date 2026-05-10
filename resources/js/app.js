@@ -203,7 +203,7 @@ if (tooltipTriggerList.length > 0 && typeof bootstrap !== 'undefined') {
 
 // Console log for development
 if (process.env.NODE_ENV === 'development') {
-    console.log('🚀 SiAMang - Sistem Informasi Anak Magang');
+    console.log('🚀 AMANG - Aplikasi Anak Magang');
     console.log('📦 Libraries loaded: Flowbite, DaisyUI, Lucide');
     console.log('🎨 Theme:', savedTheme);
 }

@@ -11,8 +11,8 @@
         <div class="flex items-center gap-3 mb-4">
           <img src="{{ asset('images/logo-favicon.png') }}" alt="Logo" class="h-10 w-auto rounded-lg">
           <div>
-            <h3 class="font-heading text-[17px] font-bold text-white leading-tight">SiAMang</h3>
-            <p class="text-[11px] text-white/40 tracking-wide">Sistem Informasi Anak Magang</p>
+            <h3 class="font-heading text-[17px] font-bold text-white leading-tight">AMang</h3>
+            <p class="text-[11px] text-white/40 tracking-wide">Aplikasi Anak Magang</p>
           </div>
         </div>
         <p class="text-white/50 text-sm leading-relaxed mb-6">
@@ -166,7 +166,7 @@
 
     <!-- Bottom bar -->
     <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-[13px] text-white/30">
-      <p>&copy; {{ date('Y') }} SiAMang &mdash; Sistem Informasi Anak Magang. All Rights Reserved.</p>
+      <p>&copy; {{ date('Y') }} AMANG &mdash; Aplikasi Anak Magang. All Rights Reserved.</p>
       <p class="flex items-center gap-1.5">
         <span class="w-1.5 h-1.5 rounded-full bg-[#E8C070] inline-block"></span>
         Kantor Wilayah Direktorat Jenderal Imigrasi Sumatera Utara

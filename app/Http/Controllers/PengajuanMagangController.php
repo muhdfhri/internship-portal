@@ -30,7 +30,7 @@ class PengajuanMagangController extends Controller
             'tanggal_selesai' => 'required|date|after_or_equal:tanggal_mulai',
             'deskripsi_tugas' => 'nullable|string',
             'surat_pengantar' => 'required|file|mimes:pdf|max:5120',
-            'anggota' => 'nullable|array|max:6',
+            'anggota' => 'nullable|array|max:10',
             'anggota.*.nama_anggota' => 'required_with:anggota|string|max:255',
             'anggota.*.jurusan_anggota' => 'required_with:anggota|string|max:255',
         ]);

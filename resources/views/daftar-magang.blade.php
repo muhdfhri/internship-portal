@@ -14,7 +14,8 @@
             </div>
             <div>
               <h1 class="text-base font-semibold text-slate-800">Daftar Lowongan Magang</h1>
-              <p class="text-xs text-slate-500 mt-0.5">Temukan kesempatan magang resmi dari Kantor Wilayah Imigrasi Sumut
+              <p class="text-xs text-slate-500 mt-0.5">Temukan kesempatan magang resmi dari Kantor Wilayah Direktorat
+                Jenderal Imigrasi Sumatera Utara
               </p>
             </div>
           </div>
@@ -128,7 +129,7 @@
 
               <!-- Deskripsi -->
               <p class="block text-slate-600 leading-normal font-light text-sm mb-3 line-clamp-2">
-                {{ $requirement->location ?? 'Kantor Wilayah Imigrasi Sumatera Utara' }}
+                {{ $requirement->location ?? 'Kantor Wilayah Direktorat Jenderal Imigrasi Sumatera Utara' }}
               </p>
 
               <!-- Detail Info -->

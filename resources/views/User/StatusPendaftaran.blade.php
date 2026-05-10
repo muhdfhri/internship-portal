@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SiAMang - Status Pendaftaran</title>
+    <title>AMang - Status Pendaftaran</title>
     <link href="{{ asset('bootslander/assets/img/Logo.png') }}" rel="icon">
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
@@ -376,8 +376,8 @@
         <a href="{{ url('/') }}" class="page-logo">
             <img src="{{ asset('bootslander/assets/img/fix.jpg') }}" alt="Logo">
             <div>
-                <span class="sitename">SiAMang</span>
-                <span class="subtitle">Sistem Informasi Anak Magang</span>
+                <span class="sitename">AMang</span>
+                <span class="subtitle">Aplikasi Anak Magang</span>
             </div>
         </a>
 

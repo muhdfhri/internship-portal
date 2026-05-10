@@ -25,7 +25,7 @@ class AdminSeeder extends Seeder
                 'is_verified' => true,
                 'email_verified_at' => now(),
             ]);
-            
+
             $this->command->info('Admin user created successfully!');
             $this->command->info('Email: admin@simamang.id');
             $this->command->info('Password: admin123');
@@ -34,22 +34,22 @@ class AdminSeeder extends Seeder
         }
 
         // Create regular user Muhammad Fahri if not exists
-        if (!User::where('email', 'fahri@example.com')->exists()) {
+        if (!User::where('email', 'test@example.com')->exists()) {
             User::create([
-                'name' => 'Muhammad Fahri', 
-                'email' => 'fahri@example.com',
+                'name' => 'Test User',
+                'email' => 'test@example.com',
                 'password' => Hash::make('password123'), // User should change this on first login
                 'role' => 'user',
                 'is_verified' => true,
                 'email_verified_at' => now(),
             ]);
-            
+
             $this->command->info('\nRegular user created successfully!');
-            $this->command->info('Name: Muhammad Fahri');
-            $this->command->info('Email: fahri@example.com');
+            $this->command->info('Name: Test User');
+            $this->command->info('Email: test@example.com');
             $this->command->info('Password: password123');
         } else {
-            $this->command->info('\nUser Muhammad Fahri already exists.');
+            $this->command->info('\nUser Test User already exists.');
         }
     }
 }

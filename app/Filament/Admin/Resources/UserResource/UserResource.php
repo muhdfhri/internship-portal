@@ -4,12 +4,14 @@ namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\UserResource\Pages;
 use App\Models\User;
+use App\Models\PendaftaranMagang;
+use App\Models\PengajuanMagang;
+use App\Mail\OtpMail;
 use Filament\Forms;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\IconColumn;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\Filter;
 use Illuminate\Database\Eloquent\Builder;
@@ -24,6 +26,8 @@ use Filament\Infolists\Infolist;
 use Filament\Tables\Actions\BulkActionGroup;
 use Filament\Tables\Actions\BulkAction;
 use Illuminate\Support\Collection;
+use Filament\Notifications\Notification;
+use Illuminate\Support\Facades\Mail;
 
 class UserResource extends Resource
 {
@@ -33,19 +37,37 @@ class UserResource extends Resource
     protected static ?string $recordTitleAttribute = 'name';
     protected static ?int $navigationSort = 4;
 
+    public static function getNavigationBadge(): ?string
+    {
+        $unverifiedCount = static::getModel()::where('is_verified', false)->count();
+        if ($unverifiedCount > 0) {
+            return (string) $unverifiedCount;
+        }
+
+        $totalCount = static::getModel()::count();
+        return $totalCount > 0 ? (string) $totalCount : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        $unverifiedCount = static::getModel()::where('is_verified', false)->count();
+        return $unverifiedCount > 0 ? 'warning' : 'info';
+    }
+
     public static function form(Forms\Form $form): Forms\Form
     {
         return $form
             ->schema([
                 Forms\Components\Section::make('Informasi Akun')
+                    ->icon('heroicon-o-user')
                     ->schema([
                         TextInput::make('name')
-                            ->label('Nama')
+                            ->label('Nama Lengkap')
                             ->required()
                             ->maxLength(255),
                         
                         TextInput::make('email')
-                            ->label('Email')
+                            ->label('Alamat Email')
                             ->email()
                             ->required()
                             ->maxLength(255)
@@ -57,23 +79,27 @@ class UserResource extends Resource
                             ->dehydrateStateUsing(fn ($state) => !empty($state) ? bcrypt($state) : null)
                             ->required(fn ($record) => !$record)
                             ->dehydrated(fn ($state) => filled($state))
+                            ->helperText(fn ($record) => $record ? 'Kosongkan jika tidak ingin mengubah password saat ini.' : 'Password wajib diisi untuk akun baru.')
                             ->maxLength(255),
                     ])
                     ->columns(2),
                 
-                Forms\Components\Section::make('Status & Role')
+                Forms\Components\Section::make('Status & Hak Akses')
+                    ->icon('heroicon-o-shield-check')
                     ->schema([
                         Toggle::make('is_verified')
                             ->label('Terverifikasi')
+                            ->helperText('Status verifikasi akun pengguna')
                             ->default(false),
                         
                         Select::make('role')
-                            ->label('Role')
+                            ->label('Role Akses')
                             ->options([
-                                'admin' => 'Admin',
-                                'user' => 'User',
+                                'admin' => 'Admin (Pengelola)',
+                                'user' => 'User (Mahasiswa)',
                             ])
                             ->default('user')
+                            ->disabled(fn ($record) => $record && $record->id === auth()->id())
                             ->required(),
                     ])
                     ->columns(2),
@@ -85,32 +111,54 @@ class UserResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('name')
-                    ->label('Nama')
+                    ->label('Nama Pemohon')
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->weight('bold'),
                 
                 TextColumn::make('email')
                     ->label('Email')
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->icon('heroicon-o-envelope'),
                 
+                TextColumn::make('role')
+                    ->label('Role')
+                    ->badge()
+                    ->color(fn ($state) => $state === 'admin' ? 'danger' : 'info')
+                    ->icon(fn ($state) => $state === 'admin' ? 'heroicon-m-shield-check' : 'heroicon-m-academic-cap')
+                    ->formatStateUsing(fn ($state) => strtoupper($state)),
+
                 IconColumn::make('is_verified')
                     ->label('Terverifikasi')
                     ->boolean()
                     ->trueIcon('heroicon-o-check-circle')
                     ->falseIcon('heroicon-o-x-circle')
                     ->trueColor('success')
-                    ->falseColor('danger'),
+                    ->falseColor('danger')
+                    ->alignCenter(),
                 
-                TextColumn::make('role')
-                    ->label('Role')
+                TextColumn::make('aktivitas_magang')
+                    ->label('Aktivitas Magang')
                     ->badge()
-                    ->color(fn ($state) => $state === 'admin' ? 'primary' : 'secondary'),
-                
+                    ->getStateUsing(function ($record) {
+                        $p = PendaftaranMagang::where('user_id', $record->id)->count();
+                        $m = PengajuanMagang::where('user_id', $record->id)->count();
+                        if ($p == 0 && $m == 0) return 'Belum Mendaftar';
+                        
+                        $items = [];
+                        if ($p > 0) $items[] = "{$p} Program";
+                        if ($m > 0) $items[] = "{$m} Mandiri";
+                        return implode(' | ', $items);
+                    })
+                    ->color(fn ($state) => $state === 'Belum Mendaftar' ? 'gray' : 'primary')
+                    ->alignCenter(),
+
                 TextColumn::make('created_at')
                     ->label('Tanggal Daftar')
                     ->dateTime('d M Y H:i')
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
@@ -128,47 +176,75 @@ class UserResource extends Resource
                         'admin' => 'Admin',
                         'user' => 'User',
                     ]),
-                
-                Filter::make('created_at')
-                    ->label('Tanggal Pendaftaran')
-                    ->form([
-                        Forms\Components\DatePicker::make('dari_tanggal'),
-                        Forms\Components\DatePicker::make('sampai_tanggal'),
-                    ])
-                    ->query(function (Builder $query, array $data): Builder {
-                        return $query
-                            ->when(
-                                $data['dari_tanggal'],
-                                fn (Builder $query, $date): Builder => $query->whereDate('created_at', '>=', $date),
-                            )
-                            ->when(
-                                $data['sampai_tanggal'],
-                                fn (Builder $query, $date): Builder => $query->whereDate('created_at', '<=', $date),
-                            );
-                    }),
             ])
             ->actions([
-                ViewAction::make()->color('info'),
-                EditAction::make(),
-                DeleteAction::make(),
-                
-                Tables\Actions\Action::make('verify_user')
-                    ->label('Verifikasi')
-                    ->icon('heroicon-o-check')
-                    ->color('success')
-                    ->requiresConfirmation()
-                    ->visible(fn ($record) => !$record->is_verified)
-                    ->action(function ($record) {
-                        $record->update(['is_verified' => true]);
-                    }),
+                Tables\Actions\ActionGroup::make([
+                    ViewAction::make()->label('Lihat Detail')->icon('heroicon-o-eye')->color('info'),
+                    EditAction::make()->label('Edit Pengguna')->icon('heroicon-o-pencil-square'),
+                    
+                    Tables\Actions\Action::make('resend_otp')
+                        ->label('Kirim Ulang OTP')
+                        ->icon('heroicon-o-paper-airplane')
+                        ->color('warning')
+                        ->requiresConfirmation()
+                        ->modalHeading('Kirim Ulang Kode OTP')
+                        ->modalDescription('Generate kode OTP 6-digit baru dan kirimkan langsung ke email pengguna.')
+                        ->modalSubmitActionLabel('Ya, Kirim OTP')
+                        ->action(function ($record) {
+                            $otp = sprintf('%06d', mt_rand(1, 999999));
+                            $record->update([
+                                'otp_code' => $otp,
+                                'otp_expires_at' => now()->addMinutes(15),
+                            ]);
+                            try {
+                                Mail::to($record->email)->send(new OtpMail($otp, $record->email, $record->name));
+                                Notification::make()
+                                    ->title('OTP Berhasil Dikirim')
+                                    ->body("Kode OTP baru ({$otp}) telah dikirimkan ke {$record->email}")
+                                    ->success()
+                                    ->send();
+                            } catch (\Exception $e) {
+                                Notification::make()
+                                    ->title('Gagal Mengirim Email OTP')
+                                    ->body('Terjadi kesalahan: ' . $e->getMessage())
+                                    ->danger()
+                                    ->send();
+                            }
+                        }),
+
+                    Tables\Actions\Action::make('toggle_verify')
+                        ->label(fn ($record) => $record->is_verified ? 'Batalkan Verifikasi' : 'Verifikasi Akun')
+                        ->icon(fn ($record) => $record->is_verified ? 'heroicon-o-x-circle' : 'heroicon-o-check-badge')
+                        ->color(fn ($record) => $record->is_verified ? 'gray' : 'success')
+                        ->requiresConfirmation()
+                        ->modalHeading(fn ($record) => $record->is_verified ? 'Batalkan Verifikasi Akun?' : 'Verifikasi Akun Pengguna?')
+                        ->action(function ($record) {
+                            $newStatus = !$record->is_verified;
+                            $record->update(['is_verified' => $newStatus]);
+                            Notification::make()
+                                ->title($newStatus ? 'Akun Berhasil Diverifikasi' : 'Verifikasi Akun Dibatalkan')
+                                ->success()
+                                ->send();
+                        }),
+
+                    DeleteAction::make()
+                        ->label('Hapus Akun')
+                        ->icon('heroicon-o-trash')
+                        ->hidden(fn ($record) => $record->id === auth()->id()),
+                ])
+                ->icon('heroicon-m-ellipsis-vertical')
+                ->color('gray')
+                ->tooltip('Menu Aksi')
+                ->iconButton()
             ])
+            ->actionsColumnLabel('Aksi')
             ->bulkActions([
                 BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),
                     
                     BulkAction::make('verify_bulk')
-                        ->label('Verifikasi')
-                        ->icon('heroicon-o-check')
+                        ->label('Verifikasi Terpilih')
+                        ->icon('heroicon-o-check-circle')
                         ->color('success')
                         ->requiresConfirmation()
                         ->action(function (Collection $records) {
@@ -186,81 +262,57 @@ class UserResource extends Resource
     {
         return $infolist
             ->schema([
-                Infolists\Components\Section::make('Informasi Pengguna')
+                Infolists\Components\Section::make('Informasi Akun Pengguna')
+                    ->icon('heroicon-o-user')
                     ->schema([
                         Infolists\Components\TextEntry::make('name')
-                            ->label('Nama'),
+                            ->label('Nama Lengkap')
+                            ->weight('bold'),
                         
                         Infolists\Components\TextEntry::make('email')
-                            ->label('Email'),
+                            ->label('Alamat Email'),
                         
                         Infolists\Components\IconEntry::make('is_verified')
-                            ->label('Terverifikasi')
+                            ->label('Status Terverifikasi')
                             ->boolean(),
                         
                         Infolists\Components\TextEntry::make('role')
-                            ->label('Role')
+                            ->label('Role Akses')
                             ->badge()
-                            ->color(fn ($state) => $state === 'admin' ? 'primary' : 'secondary'),
+                            ->color(fn ($state) => $state === 'admin' ? 'danger' : 'info')
+                            ->formatStateUsing(fn ($state) => strtoupper($state)),
                     ])
                     ->columns(2),
                 
-                Infolists\Components\Section::make('OTP Information')
+                Infolists\Components\Section::make('Status Kode OTP')
+                    ->icon('heroicon-o-key')
                     ->schema([
                         Infolists\Components\TextEntry::make('otp_code')
-                            ->label('Kode OTP')
-                            ->visible(fn ($record) => !empty($record->otp_code)),
+                            ->label('Kode OTP Terakhir')
+                            ->placeholder('Tidak ada OTP aktif')
+                            ->badge()
+                            ->color('warning'),
                         
                         Infolists\Components\TextEntry::make('otp_expires_at')
                             ->label('Masa Berlaku OTP')
-                            ->dateTime()
-                            ->visible(fn ($record) => !empty($record->otp_expires_at)),
-                    ])
-                    ->columns(2)
-                    ->visible(fn ($record) => !empty($record->otp_code) || !empty($record->otp_expires_at)),
-                
-                Infolists\Components\Section::make('Waktu')
-                    ->schema([
-                        Infolists\Components\TextEntry::make('created_at')
-                            ->label('Tanggal Daftar')
-                            ->dateTime(),
-                        
-                        Infolists\Components\TextEntry::make('updated_at')
-                            ->label('Terakhir Diperbarui')
-                            ->dateTime(),
+                            ->dateTime('d M Y, H:i')
+                            ->placeholder('-'),
                     ])
                     ->columns(2),
                 
-                Infolists\Components\Section::make('Pendaftaran Magang')
+                Infolists\Components\Section::make('Metadata Waktu')
+                    ->icon('heroicon-o-clock')
+                    ->collapsed()
                     ->schema([
-                        Infolists\Components\RepeatableEntry::make('pendaftaranMagang')
-                            ->schema([
-                                Infolists\Components\TextEntry::make('asal_kampus')
-                                    ->label('Asal Kampus'),
-                                
-                                Infolists\Components\TextEntry::make('jurusan')
-                                    ->label('Jurusan'),
-                                
-                                Infolists\Components\TextEntry::make('tanggal_mulai')
-                                    ->label('Tanggal Mulai')
-                                    ->date(),
-                                
-                                Infolists\Components\TextEntry::make('tanggal_selesai')
-                                    ->label('Tanggal Selesai')
-                                    ->date(),
-                                
-                                Infolists\Components\TextEntry::make('status')
-                                    ->label('Status')
-                                    ->badge()
-                                    ->color(fn (string $state): string => match ($state) {
-                                        'diterima' => 'success',
-                                        'ditolak' => 'danger',
-                                        default => 'warning',
-                                    }),
-                            ])
-                            ->columns(2),
+                        Infolists\Components\TextEntry::make('created_at')
+                            ->label('Tanggal Mendaftar Akun')
+                            ->dateTime('d M Y, H:i'),
+                        
+                        Infolists\Components\TextEntry::make('updated_at')
+                            ->label('Terakhir Diperbarui')
+                            ->dateTime('d M Y, H:i'),
                     ])
-                    ->visible(fn ($record) => $record->pendaftaranMagang && $record->pendaftaranMagang->count() > 0),
+                    ->columns(2),
             ]);
     }
 

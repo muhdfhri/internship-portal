@@ -111,9 +111,9 @@
           data-aos-delay="100">
           @foreach($requirements as $requirement)
             @php
-              $pendaftar = $requirement->pendaftaranMagang()->where('status', 'diterima')->count();
+              $pendaftar = $requirement->pendaftaranMagang()->whereIn('status', ['diterima', 'disetujui'])->count();
               $percentage = $requirement->quota > 0 ? min(($pendaftar / $requirement->quota) * 100, 100) : 0;
-              $isOpen = $requirement->is_active && $requirement->deadline >= now();
+              $isOpen = $requirement->is_active && $requirement->deadline->format('Y-m-d') >= now('Asia/Jakarta')->format('Y-m-d');
             @endphp
             <div
               class="relative flex flex-col bg-white shadow-sm border border-slate-200 rounded-lg p-6 hover:shadow-md transition-all duration-300 group">
@@ -144,7 +144,7 @@
                 </div>
                 <div class="flex items-center gap-2 text-xs text-slate-500">
                   <i data-lucide="clock" class="w-3.5 h-3.5"></i>
-                  <span>Deadline: {{ \Carbon\Carbon::parse($requirement->deadline)->translatedFormat('d M Y') }}</span>
+                  <span>Batas Pendaftaran: {{ \Carbon\Carbon::parse($requirement->deadline)->translatedFormat('d M Y') }}</span>
                 </div>
               </div>
 
@@ -196,9 +196,9 @@
         <div id="listView" class="hidden space-y-4" data-aos="fade-up" data-aos-delay="100">
           @foreach($requirements as $requirement)
             @php
-              $pendaftar = $requirement->pendaftaranMagang()->where('status', 'diterima')->count();
+              $pendaftar = $requirement->pendaftaranMagang()->whereIn('status', ['diterima', 'disetujui'])->count();
               $percentage = $requirement->quota > 0 ? min(($pendaftar / $requirement->quota) * 100, 100) : 0;
-              $isOpen = $requirement->is_active && $requirement->deadline >= now();
+              $isOpen = $requirement->is_active && $requirement->deadline->format('Y-m-d') >= now('Asia/Jakarta')->format('Y-m-d');
             @endphp
             <div
               class="bg-white shadow-sm border border-slate-200 rounded-lg p-5 hover:shadow-md transition-all duration-300">

@@ -4,11 +4,10 @@ namespace App\Filament\Admin\Widgets;
 
 use App\Models\PendaftaranMagang;
 use App\Models\PengajuanMagang;
-use App\Models\Pengumuman;
+use App\Models\InternshipRequirement;
 use App\Models\User;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
-use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
 class MagangOverview extends BaseWidget
@@ -22,29 +21,31 @@ class MagangOverview extends BaseWidget
         $pengajuanTrend = $this->getTrendData(PengajuanMagang::class);
         $pendaftaranTrend = $this->getTrendData(PendaftaranMagang::class);
 
+        $pendingPengajuan = PengajuanMagang::where('status', 'pending')->count();
+        $pendingPendaftaran = PendaftaranMagang::where('status', 'pending')->count();
+        $verifiedUsers = User::where('role', 'user')->where('is_verified', true)->count();
+        $activeLowongan = InternshipRequirement::currentlyActive()->count();
+
         return [
             Stat::make('Pengajuan Mandiri', PengajuanMagang::count())
-                ->description('Pendaftar mandiri via website')
+                ->description($pendingPengajuan > 0 ? "{$pendingPengajuan} Menunggu Verifikasi" : 'Semua terverifikasi')
                 ->descriptionIcon('heroicon-m-document-text')
                 ->chart($pengajuanTrend)
-                ->color('primary')
-                ->extraAttributes([
-                    'class' => 'cursor-pointer hover:scale-105 transition-transform duration-300',
-                ]),
+                ->color($pendingPengajuan > 0 ? 'warning' : 'primary'),
 
             Stat::make('Pendaftaran Program', PendaftaranMagang::count())
-                ->description('Pendaftar dari lowongan aktif')
+                ->description($pendingPendaftaran > 0 ? "{$pendingPendaftaran} Menunggu Approval" : 'Semua telah diproses')
                 ->descriptionIcon('heroicon-m-academic-cap')
                 ->chart($pendaftaranTrend)
-                ->color('success'),
+                ->color($pendingPendaftaran > 0 ? 'warning' : 'success'),
 
-            Stat::make('Total Pengumuman', Pengumuman::count())
-                ->description('Teks marquee yang terdaftar')
-                ->descriptionIcon('heroicon-m-megaphone')
-                ->color('warning'),
+            Stat::make('Lowongan Magang Aktif', $activeLowongan)
+                ->description('Batas waktu pendaftaran masih berlangsung')
+                ->descriptionIcon('heroicon-m-briefcase')
+                ->color($activeLowongan > 0 ? 'success' : 'gray'),
 
             Stat::make('Total Mahasiswa', User::where('role', 'user')->count())
-                ->description('User aktif di sistem')
+                ->description("{$verifiedUsers} Mahasiswa Terverifikasi")
                 ->descriptionIcon('heroicon-m-users')
                 ->color('info'),
         ];

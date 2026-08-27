@@ -45,7 +45,7 @@ class PendaftaranController extends Controller
         if ($requirementId) {
             $requirement = InternshipRequirement::where('id', $requirementId)
                 ->where('is_active', true)
-                ->where('deadline', '>=', now())
+                ->whereDate('deadline', '>=', now()->toDateString())
                 ->first();
 
             // Simpan ke session agar tetap ada saat redirect balik setelah validasi gagal
@@ -57,12 +57,18 @@ class PendaftaranController extends Controller
         // Fallback: kalau tidak ada requirement_id di URL, ambil yang aktif pertama
         if (!$requirement) {
             $requirement = InternshipRequirement::where('is_active', true)
-                ->where('deadline', '>=', now())
+                ->whereDate('deadline', '>=', now()->toDateString())
                 ->orderBy('deadline', 'asc')
                 ->first();
         }
 
-        return view('user.pendaftaran', compact('pendaftaran', 'universitas', 'requirement'));
+        // ── Pengajuan Mandiri disetujui ───────────────────────────────
+        $pengajuanMandiri = \App\Models\PengajuanMagang::where('user_id', $user->id)
+            ->where('status', 'disetujui')
+            ->latest()
+            ->first();
+
+        return view('user.pendaftaran', compact('pendaftaran', 'universitas', 'requirement', 'pengajuanMandiri'));
     }
 
     /**
@@ -70,17 +76,18 @@ class PendaftaranController extends Controller
      */
     public function store(Request $request)
     {
-        // ── Cek setting pendaftaran ───────────────────────────────────
-        $setting = Setting::first();
-        if (!$setting || !$setting->status_pendaftaran) {
-            return redirect()->back()->with('error', 'Pendaftaran saat ini sedang ditutup.');
+        $user = Auth::user();
+
+        // ── Cek apakah user sudah diterima/disetujui di program magang manapun ───
+        if ($user->hasActiveAcceptedInternship()) {
+            return redirect()->back()->with('error', 'Anda sudah dinyatakan diterima/disetujui pada program magang. Tidak dapat mendaftar lagi.');
         }
 
         // ── Validasi requirement ──────────────────────────────────────
         $requirementId = $request->input('requirement_id');
         $requirement = InternshipRequirement::where('id', $requirementId)
             ->where('is_active', true)
-            ->where('deadline', '>=', now())
+            ->whereDate('deadline', '>=', now()->toDateString())
             ->first();
 
         if (!$requirement) {
@@ -88,14 +95,9 @@ class PendaftaranController extends Controller
         }
 
         // Cek kuota
-        $terisi = $requirement->pendaftaranMagang()->where('status', 'diterima')->count();
+        $terisi = $requirement->pendaftaranMagang()->whereIn('status', ['diterima', 'disetujui'])->count();
         if ($terisi >= $requirement->quota) {
             return redirect()->back()->with('error', 'Maaf, kuota lowongan ini sudah penuh.');
-        }
-
-        // ── Cek apakah user sudah diterima di lowongan lain ───────────
-        if (PendaftaranMagang::isUserAccepted(Auth::id())) {
-            return redirect()->back()->with('error', 'Anda sudah dinyatakan lulus di program magang lain. Tidak dapat mendaftar lagi.');
         }
 
         // ── Cek batas maksimal aplikasi (3 pending) ───────────────────
@@ -125,7 +127,58 @@ class PendaftaranController extends Controller
             }
         }
 
-        // ... lanjutkan dengan validasi dan penyimpanan seperti sebelumnya ...
+        // ── Validasi Form ──────────────────────────────────────────────
+        $request->validate([
+            'asal_kampus'     => 'required|string|max:255',
+            'jurusan'         => 'nullable|string|max:255',
+            'tanggal_mulai'   => 'nullable|date',
+            'tanggal_selesai' => 'nullable|date|after_or_equal:tanggal_mulai',
+            'cv'              => 'required|file|mimes:pdf|max:2048',
+            'transkrip_nilai' => 'required|file|mimes:pdf|max:2048',
+            'surat_pengantar' => 'nullable|file|mimes:pdf|max:2048',
+        ]);
+
+        // Fallback tanggal dari requirement jika form tidak mengirimkannya
+        $tanggalMulai = $request->input('tanggal_mulai') ?: $requirement->tanggal_mulai;
+        $tanggalSelesai = $request->input('tanggal_selesai') ?: $requirement->tanggal_selesai;
+
+        // ── Upload Files ───────────────────────────────────────────────
+        $cvPath = null;
+        if ($request->hasFile('cv')) {
+            $cvFile = $request->file('cv');
+            $cvName = time() . '_cv_' . str_replace(' ', '_', $cvFile->getClientOriginalName());
+            $cvPath = $cvFile->storeAs('pendaftaran/cv', $cvName, 'public');
+        }
+
+        $transkripPath = null;
+        if ($request->hasFile('transkrip_nilai')) {
+            $transkripFile = $request->file('transkrip_nilai');
+            $transkripName = time() . '_transkrip_' . str_replace(' ', '_', $transkripFile->getClientOriginalName());
+            $transkripPath = $transkripFile->storeAs('pendaftaran/transkrip', $transkripName, 'public');
+        }
+
+        $suratPengantarPath = null;
+        if ($request->hasFile('surat_pengantar')) {
+            $suratFile = $request->file('surat_pengantar');
+            $suratName = time() . '_surat_' . str_replace(' ', '_', $suratFile->getClientOriginalName());
+            $suratPengantarPath = $suratFile->storeAs('pendaftaran/surat', $suratName, 'public');
+        }
+
+        // ── Simpan Data Pendaftaran Magang ─────────────────────────────
+        PendaftaranMagang::create([
+            'user_id'         => Auth::id(),
+            'requirement_id'  => $requirement->id,
+            'asal_kampus'     => $request->input('asal_kampus'),
+            'jurusan'         => $request->input('jurusan'),
+            'tanggal_mulai'   => $tanggalMulai,
+            'tanggal_selesai' => $tanggalSelesai,
+            'cv'              => $cvPath,
+            'transkrip_nilai' => $transkripPath,
+            'surat_pengantar' => $suratPengantarPath,
+            'status'          => 'pending',
+        ]);
+
+        return redirect()->route('pendaftaran')->with('success', 'Pendaftaran magang berhasil dikirim!');
     }
     // ─────────────────────────────────────────────────────────────────
     // Batalkan pendaftaran

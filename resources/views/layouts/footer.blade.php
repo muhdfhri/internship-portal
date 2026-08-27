@@ -46,6 +46,7 @@
           @php
             $links = [
               ['href' => url('/') . '#hero', 'label' => 'Beranda'],
+              ['href' => route('tentang-program'), 'label' => 'Tentang Program'],
               ['href' => url('/') . '#about', 'label' => 'Alur Pendaftaran'],
               ['href' => url('/') . '#faq', 'label' => 'FAQ'],
             ];

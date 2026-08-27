@@ -22,6 +22,18 @@ class PengumumanResource extends Resource
     protected static ?string $pluralModelLabel = 'Daftar Pengumuman';
     protected static ?string $slug = 'pengumuman';
 
+    public static function getNavigationBadge(): ?string
+    {
+        $count = static::getModel()::where('is_aktif', true)->count();
+        return $count > 0 ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        $count = static::getModel()::where('is_aktif', true)->count();
+        return $count > 0 ? 'success' : 'gray';
+    }
+
     public static function form(Form $form): Form
     {
         return $form->schema([
@@ -102,9 +114,16 @@ class PengumumanResource extends Resource
                     ->placeholder('Semua'),
             ])
             ->actions([
-                Tables\Actions\EditAction::make()->label('Edit')->icon('heroicon-o-pencil'),
-                Tables\Actions\DeleteAction::make()->label('Hapus')->icon('heroicon-o-trash'),
+                Tables\Actions\ActionGroup::make([
+                    Tables\Actions\EditAction::make()->label('Edit Pengumuman')->icon('heroicon-o-pencil-square'),
+                    Tables\Actions\DeleteAction::make()->label('Hapus Pengumuman')->icon('heroicon-o-trash'),
+                ])
+                ->icon('heroicon-m-ellipsis-vertical')
+                ->color('gray')
+                ->tooltip('Menu Aksi')
+                ->iconButton()
             ])
+            ->actionsColumnLabel('Aksi')
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),

@@ -15,7 +15,7 @@ class ExportController extends Controller
     public function exportPdf(Request $request, $type)
     {
         if ($type === 'pendaftaran') {
-            $data = PendaftaranMagang::with('user')->latest()->get();
+            $data = PendaftaranMagang::with(['user', 'requirement'])->latest()->get();
             $title = 'Laporan Pendaftaran Program Magang';
         } else {
             $data = PengajuanMagang::with('user')->latest()->get();
@@ -24,6 +24,7 @@ class ExportController extends Controller
 
         $pdf = Pdf::loadView('admin.exports.pdf_report', [
             'data' => $data,
+            'type' => $type,
             'title' => $title
         ]);
 
@@ -33,24 +34,28 @@ class ExportController extends Controller
     public function exportExcel(Request $request, $type)
     {
         if ($type === 'pendaftaran') {
-            $data = PendaftaranMagang::with('user')->latest()->get();
+            $data = PendaftaranMagang::with(['user', 'requirement'])->latest()->get();
             $fields = [
-                'Nama' => fn($row) => $row->user->name ?? '-',
+                'Nama Mahasiswa' => fn($row) => $row->user->name ?? '-',
                 'Email' => fn($row) => $row->user->email ?? '-',
+                'Posisi Lowongan' => fn($row) => $row->requirement->posisi ?? '-',
                 'Asal Kampus' => 'asal_kampus',
-                'Status' => 'status',
-                'Tanggal Daftar' => fn($row) => $row->created_at->format('d/m/Y'),
+                'Jurusan' => 'jurusan',
+                'Status' => fn($row) => strtoupper($row->status ?? 'pending'),
+                'Tanggal Daftar' => fn($row) => optional($row->created_at)?->format('d/m/Y H:i') ?? '-',
             ];
         } else {
             $data = PengajuanMagang::with('user')->latest()->get();
             $fields = [
-                'Nama' => fn($row) => $row->user->name ?? '-',
-                'No HP' => 'no_hp',
+                'Nama Pemohon' => fn($row) => $row->user->name ?? '-',
+                'Email' => fn($row) => $row->user->email ?? '-',
+                'No HP' => fn($row) => $row->no_hp ?? '-',
                 'Asal Kampus' => 'asal_kampus',
                 'Jurusan' => 'jurusan',
-                'Mulai' => 'tanggal_mulai',
-                'Selesai' => 'tanggal_selesai',
-                'Status' => 'status',
+                'Tanggal Mulai' => fn($row) => optional($row->tanggal_mulai)?->format('d/m/Y') ?? '-',
+                'Tanggal Selesai' => fn($row) => optional($row->tanggal_selesai)?->format('d/m/Y') ?? '-',
+                'Status' => fn($row) => strtoupper($row->status ?? 'pending'),
+                'Diajukan Pada' => fn($row) => optional($row->created_at)?->format('d/m/Y H:i') ?? '-',
             ];
         }
 

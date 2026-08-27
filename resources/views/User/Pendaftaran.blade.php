@@ -150,7 +150,7 @@
           </div>
           @if($pendaftaran)
                 <div class="px-4 py-2 rounded-full text-xs font-bold self-start
-                                                        {{ $pendaftaran->status === 'pending' ? 'bg-yellow-400/20 text-yellow-300 border border-yellow-400/30' :
+                                                                {{ $pendaftaran->status === 'pending' ? 'bg-yellow-400/20 text-yellow-300 border border-yellow-400/30' :
             ($pendaftaran->status === 'diterima' ? 'bg-green-400/20 text-green-300 border border-green-400/30' :
               'bg-red-400/20 text-red-300 border border-red-400/30') }}">
                   ●
@@ -165,91 +165,8 @@
         </div>
       </div>
 
-      {{-- CASE 1 — Pendaftaran ditutup (setting off) --}}
-      @if($settings && !$settings->status_pendaftaran)
-
-        <div class="bg-white rounded-2xl shadow-sm border border-[#E2E8F4] overflow-hidden">
-          <div class="flex items-center gap-3 px-6 py-4 border-b border-[#E2E8F4]">
-            <div class="w-9 h-9 rounded-xl bg-[#EEF3FA] flex items-center justify-center">
-              <i class="fas fa-door-closed text-[#033566]"></i>
-            </div>
-            <div>
-              <h3 class="font-extrabold text-[#0A1F3F] text-base">Pendaftaran Ditutup</h3>
-              <p class="text-[#6B7FA3] text-xs">Periode ini tidak tersedia untuk pendaftaran baru</p>
-            </div>
-          </div>
-          <div class="p-6">
-            @if($requirement)
-              <p class="text-center text-xs font-semibold text-[#6B7FA3] uppercase tracking-widest mb-4">Pendaftaran
-                berikutnya dibuka dalam</p>
-              <div class="flex justify-center gap-3 mb-6" id="countdown-container"
-                data-deadline="{{ $requirement->deadline }}">
-                <div class="cd-box"><span class="cd-val" id="cd-days">0</span><span class="cd-lbl">Hari</span></div>
-                <div class="cd-box"><span class="cd-val" id="cd-hours">0</span><span class="cd-lbl">Jam</span></div>
-                <div class="cd-box"><span class="cd-val" id="cd-minutes">0</span><span class="cd-lbl">Menit</span></div>
-                <div class="cd-box"><span class="cd-val" id="cd-seconds">0</span><span class="cd-lbl">Detik</span></div>
-              </div>
-              <div class="bg-[#F8FAFE] rounded-xl p-5 mb-5">
-                <p class="text-xs font-bold text-[#033566] uppercase tracking-wider mb-4 flex items-center gap-2">
-                  <i class="fas fa-info-circle"></i> Informasi Periode Mendatang
-                </p>
-                <div class="grid grid-cols-2 gap-4">
-                  <div class="flex items-start gap-3">
-                    <div class="w-8 h-8 bg-[#EEF3FA] rounded-lg flex items-center justify-center flex-shrink-0">
-                      <i class="fas fa-briefcase text-[#033566] text-xs"></i>
-                    </div>
-                    <div>
-                      <p class="f-label">Posisi</p>
-                      <p class="text-sm font-semibold text-[#0A1F3F]">{{ $requirement->posisi ?? '-' }}</p>
-                    </div>
-                  </div>
-                  <div class="flex items-start gap-3">
-                    <div class="w-8 h-8 bg-[#EEF3FA] rounded-lg flex items-center justify-center flex-shrink-0">
-                      <i class="fas fa-calendar-alt text-[#033566] text-xs"></i>
-                    </div>
-                    <div>
-                      <p class="f-label">Periode</p>
-                      <p class="text-sm font-semibold text-[#0A1F3F]">{{ $requirement->period }}</p>
-                    </div>
-                  </div>
-                  <div class="flex items-start gap-3">
-                    <div class="w-8 h-8 bg-[#EEF3FA] rounded-lg flex items-center justify-center flex-shrink-0">
-                      <i class="fas fa-map-marker-alt text-[#033566] text-xs"></i>
-                    </div>
-                    <div>
-                      <p class="f-label">Lokasi</p>
-                      <p class="text-sm font-semibold text-[#0A1F3F]">{{ $requirement->location }}</p>
-                    </div>
-                  </div>
-                  <div class="flex items-start gap-3">
-                    <div class="w-8 h-8 bg-[#EEF3FA] rounded-lg flex items-center justify-center flex-shrink-0">
-                      <i class="fas fa-users text-[#033566] text-xs"></i>
-                    </div>
-                    <div>
-                      <p class="f-label">Kuota</p>
-                      <p class="text-sm font-semibold text-[#0A1F3F]">{{ $requirement->quota }} orang</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            @endif
-            <div class="bg-[#EEF3FA] rounded-xl p-5">
-              <h5 class="font-bold text-sm text-[#0A1F3F] mb-1 flex items-center gap-2">
-                <i class="fas fa-bell text-[#BD934C]"></i> Aktifkan Notifikasi
-              </h5>
-              <p class="text-xs text-[#6B7FA3] mb-3">Kami akan mengirim email saat pendaftaran dibuka kembali.</p>
-              <div class="flex gap-3">
-                <input type="text" value="{{ Auth::user()->email }}" disabled
-                  class="flex-1 px-4 py-2 border border-[#E2E8F4] rounded-xl bg-white text-[#6B7FA3] text-sm">
-                <button onclick="alert('Notifikasi diaktifkan!')"
-                  class="px-5 py-2 bg-[#033566] text-white font-semibold text-sm rounded-xl hover:bg-[#03305C] transition-all">Aktifkan</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {{-- CASE 2 — Sudah mendaftar --}}
-      @elseif($pendaftaran)
+      {{-- CASE 1 — Sudah mendaftar --}}
+      @if($pendaftaran)
 
         <div class="bg-white rounded-2xl shadow-sm border border-[#E2E8F4] overflow-hidden">
           <div class="flex items-center gap-3 px-6 py-4 border-b border-[#E2E8F4]">
@@ -263,7 +180,7 @@
               </p>
             </div>
             <span class="px-3 py-1 rounded-full text-xs font-bold
-                                    {{ $pendaftaran->status === 'pending' ? 'status-pending' :
+                                        {{ $pendaftaran->status === 'pending' ? 'status-pending' :
         ($pendaftaran->status === 'diterima' ? 'status-diterima' : 'status-ditolak') }}">
               {{ $pendaftaran->status === 'pending' ? 'Menunggu' : ($pendaftaran->status === 'diterima' ? '✓ Diterima' : '✕ Ditolak') }}
             </span>
@@ -284,7 +201,7 @@
                 <div class="flex flex-col items-center gap-1.5 z-10">
                   <div
                     class="w-10 h-10 rounded-full flex items-center justify-center text-sm transition-all
-                                                      {{ $step['done'] ? 'bg-[#033566] text-white shadow-md' : 'bg-[#EEF3FA] text-[#6B7FA3]' }}">
+                                                            {{ $step['done'] ? 'bg-[#033566] text-white shadow-md' : 'bg-[#EEF3FA] text-[#6B7FA3]' }}">
                     <i class="fas {{ $step['icon'] }}"></i>
                   </div>
                   <span
@@ -441,11 +358,11 @@
                   <p class="text-xs font-bold text-green-700 mb-2 flex items-center gap-1"><i class="fas fa-info-circle"></i>
                     Langkah Selanjutnya</p>
                   <ol class="text-xs text-[#6B7FA3] list-decimal list-inside space-y-1.5">
-                    <li>Hadir pada <strong
-                        class="text-[#0A1F3F]">{{ \Carbon\Carbon::parse($pendaftaran->tanggal_mulai)->translatedFormat('d M Y') }}</strong>
-                      pukul 08.00 WIB</li>
-                    <li>Kenakan pakaian formal (kemeja putih, celana/rok hitam)</li>
-                    <li>Bawa kartu identitas dan surat pengantar asli</li>
+                    <li>Silakan periksa email anda secara berkala untuk mendapatkan informasi teknis dan arahan pendaftaran
+                      selanjutnya dari Tim Rekrutmen.</li>
+                    <li>Jadwal pelaksanaan kegiatan magang dimulai pada <strong
+                        class="text-[#0A1F3F]">{{ \Carbon\Carbon::parse($pendaftaran->tanggal_mulai)->translatedFormat('d F Y') }}</strong>.
+                    </li>
                   </ol>
                 </div>
               </div>
@@ -485,8 +402,38 @@
           </div>
         </div>
 
+        {{-- CASE 2.5 — Disetujui di Magang Mandiri --}}
+      @elseif(isset($pengajuanMandiri) && $pengajuanMandiri)
+
+        <div class="bg-white rounded-2xl shadow-sm border border-[#E2E8F4] overflow-hidden">
+          <div class="flex items-center gap-3 px-6 py-4 border-b border-[#E2E8F4]">
+            <div class="w-9 h-9 rounded-xl bg-green-100 flex items-center justify-center">
+              <i class="fas fa-check-circle text-green-600 text-lg"></i>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-extrabold text-[#0A1F3F] text-base">Disetujui pada Magang Mandiri</h3>
+              <p class="text-[#6B7FA3] text-xs">Status pengajuan magang mandiri Anda telah disetujui</p>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700">✓ Disetujui</span>
+          </div>
+          <div class="p-6 space-y-4">
+            <div class="bg-green-50 border border-green-200 rounded-xl p-5">
+              <h5 class="font-bold text-green-700 text-sm mb-1">Selamat! Pengajuan Magang Mandiri Anda Telah Disetujui 🎉
+              </h5>
+              <p class="text-xs text-green-600/80 leading-relaxed">
+                Pengajuan magang mandiri Anda ({{ $pengajuanMandiri->asal_kampus }}) telah disetujui. Oleh karena itu, Anda
+                tidak dapat mendaftar pada program magang lain.
+              </p>
+            </div>
+            <a href="{{ route('user.pengajuan') }}"
+              class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#033566] text-white font-semibold text-sm rounded-xl hover:bg-[#03305C] transition-all">
+              <i class="fas fa-file-alt"></i> Lihat Pengajuan Magang Mandiri
+            </a>
+          </div>
+        </div>
+
         {{-- CASE 3 — Form pendaftaran (ada requirement aktif) --}}
-      @elseif($requirement)
+      @elseif($requirement && $requirement->isCurrentlyActive())
 
         <div class="bg-[#EEF3FA] border border-[rgba(3,53,102,0.12)] rounded-2xl p-5 mb-5">
           <div class="flex items-start gap-4">
@@ -505,7 +452,7 @@
                 @if($requirement->jurusan)<span><i
                 class="fas fa-graduation-cap mr-1"></i>{{ $requirement->jurusan }}</span>@endif
               </div>
-              <span class="text-[10px] font-bold text-[#BD934C]"><i class="fas fa-clock mr-1"></i>Deadline:
+              <span class="text-[10px] font-bold text-[#BD934C]"><i class="fas fa-clock mr-1"></i>Batas Pendaftaran:
                 {{ \Carbon\Carbon::parse($requirement->deadline)->translatedFormat('d M Y') }}</span>
             </div>
           </div>
@@ -544,13 +491,15 @@
                 <label class="f-label">Asal Kampus / Sekolah <span class="required-star">*</span></label>
                 <input type="text" name="asal_kampus" value="{{ old('asal_kampus') }}" class="f-input"
                   placeholder="Nama kampus / institusi" required>
-                @error('asal_kampus')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                @error('asal_kampus')
+                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
               </div>
               <div>
                 <label class="f-label">Jurusan / Prodi</label>
                 <input type="text" name="jurusan" value="{{ old('jurusan') }}" class="f-input"
                   placeholder="Contoh: Teknik Informatika">
-                @error('jurusan')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                @error('jurusan')
+                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
               </div>
             </div>
 
@@ -581,8 +530,10 @@
             </div>
 
             <!-- Hidden input untuk tanggal -->
-            <input type="hidden" name="tanggal_mulai" value="{{ $requirement->tanggal_mulai_magang }}">
-            <input type="hidden" name="tanggal_selesai" value="{{ $requirement->tanggal_selesai_magang }}">
+            <input type="hidden" name="tanggal_mulai"
+              value="{{ $requirement->tanggal_mulai ? \Carbon\Carbon::parse($requirement->tanggal_mulai)->format('Y-m-d') : '' }}">
+            <input type="hidden" name="tanggal_selesai"
+              value="{{ $requirement->tanggal_selesai ? \Carbon\Carbon::parse($requirement->tanggal_selesai)->format('Y-m-d') : '' }}">
 
             <!-- CV (Wajib) -->
             <div>
@@ -600,7 +551,8 @@
                   onchange="validateFile(this, 'cv-name', true)" required>
               </label>
               <div class="error-text hidden text-red-500 text-xs mt-1" id="cv-error"></div>
-              @error('cv')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+              @error('cv')
+              <p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
             </div>
 
             <!-- Transkrip Nilai (Wajib) -->
@@ -619,7 +571,8 @@
                   onchange="validateFile(this, 'transkrip-name', true)" required>
               </label>
               <div class="error-text hidden text-red-500 text-xs mt-1" id="transkrip-error"></div>
-              @error('transkrip_nilai')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+              @error('transkrip_nilai')
+              <p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
             </div>
 
             <!-- Surat Pengantar (Opsional) -->
@@ -638,7 +591,8 @@
                   onchange="validateFile(this, 'surat-name', false)">
               </label>
               <div class="error-text hidden text-red-500 text-xs mt-1" id="surat-error"></div>
-              @error('surat_pengantar')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+              @error('surat_pengantar')
+              <p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
             </div>
 
             <button type="submit"
@@ -646,6 +600,25 @@
               <i class="fas fa-paper-plane"></i> Kirim Pendaftaran
             </button>
           </form>
+        </div>
+
+        {{-- CASE 3.5 — Requirement kadaluarsa / tidak aktif --}}
+      @elseif($requirement && !$requirement->isCurrentlyActive())
+
+        <div class="bg-white rounded-2xl shadow-sm border border-[#E2E8F4] p-10 text-center">
+          <div class="w-16 h-16 bg-red-50 border border-red-200 rounded-2xl flex items-center justify-center mx-auto mb-5">
+            <i class="fas fa-clock text-red-600 text-2xl"></i>
+          </div>
+          <h3 class="font-extrabold text-[#0A1F3F] text-lg mb-2">Pendaftaran Lowongan Ini Telah Ditutup</h3>
+          <p class="text-[#6B7FA3] text-sm max-w-md mx-auto leading-relaxed mb-6">
+            Batas akhir pendaftaran untuk posisi <strong
+              class="text-[#0A1F3F]">{{ $requirement->posisi ?? 'Lowongan Magang' }}</strong>
+            ({{ \Carbon\Carbon::parse($requirement->deadline)->translatedFormat('d F Y') }}) telah berakhir.
+          </p>
+          <a href="{{ route('daftar-magang') }}"
+            class="inline-flex items-center gap-2 px-6 py-2.5 bg-[#033566] text-white font-semibold text-sm rounded-xl hover:bg-[#03305C] transition-all">
+            <i class="fas fa-search"></i> Lihat Lowongan Magang Lainnya
+          </a>
         </div>
 
         {{-- CASE 4 — Tidak ada lowongan aktif --}}

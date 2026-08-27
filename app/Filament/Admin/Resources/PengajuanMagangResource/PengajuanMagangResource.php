@@ -27,6 +27,25 @@ class PengajuanMagangResource extends Resource
     protected static ?string $pluralModelLabel = 'Pengajuan Magang Mandiri';
     protected static ?string $slug = 'pengajuan-magang';
 
+    public static function getNavigationBadge(): ?string
+    {
+        $pendingCount = static::getModel()::where('status', 'pending')->count();
+        return $pendingCount > 0 ? (string) $pendingCount : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        $pendingCount = static::getModel()::where('status', 'pending')->count();
+
+        if ($pendingCount > 10) {
+            return 'danger';
+        } elseif ($pendingCount > 0) {
+            return 'warning';
+        }
+
+        return 'success';
+    }
+
     public static function form(Form $form): Form
     {
         return $form
@@ -224,59 +243,81 @@ class PengajuanMagangResource extends Resource
                     ->label('Pemohon')
                     ->searchable()
                     ->sortable()
-                    ->weight('bold'),
+                    ->weight('bold')
+                    ->icon('heroicon-o-user')
+                    ->description(fn($record) => $record->user?->email)
+                    ->copyable()
+                    ->copyMessage('Email disalin!')
+                    ->copyMessageDuration(1500),
+
                 Tables\Columns\TextColumn::make('asal_kampus')
                     ->label('Asal Kampus')
                     ->searchable()
-                    ->limit(30)
-                    ->toggleable(),
+                    ->sortable()
+                    ->weight('medium')
+                    ->icon('heroicon-o-academic-cap'),
+
                 Tables\Columns\TextColumn::make('jurusan')
                     ->label('Jurusan')
-                    ->limit(25)
+                    ->searchable()
+                    ->sortable()
+                    ->icon('heroicon-o-book-open')
                     ->toggleable(),
-                // Hapus kolom anggota_count karena tidak ada relasi anggota
+
                 Tables\Columns\TextColumn::make('tanggal_mulai')
-                    ->label('Tanggal Mulai')
+                    ->label('Tgl Mulai')
                     ->date('d M Y')
-                    ->sortable(),
+                    ->sortable()
+                    ->icon('heroicon-o-calendar'),
+
                 Tables\Columns\TextColumn::make('tanggal_selesai')
-                    ->label('Tanggal Selesai')
+                    ->label('Tgl Selesai')
                     ->date('d M Y')
-                    ->sortable(),
+                    ->sortable()
+                    ->icon('heroicon-o-calendar')
+                    ->toggleable(),
+
                 Tables\Columns\TextColumn::make('durasi')
                     ->label('Durasi')
                     ->getStateUsing(fn($record) => $record->durasi . ' hari')
+                    ->icon('heroicon-o-clock')
                     ->sortable(),
-                Tables\Columns\BadgeColumn::make('status')
+
+                Tables\Columns\TextColumn::make('status')
                     ->label('Status')
-                    ->colors([
-                        'warning' => 'pending',
-                        'success' => 'disetujui',
-                        'danger' => 'ditolak',
-                    ])
-                    ->formatStateUsing(fn($state): string => match ($state) {
-                        'pending' => 'Menunggu',
-                        'disetujui' => '✓ Disetujui',
-                        'ditolak' => '✗ Ditolak',
+                    ->badge()
+                    ->color(fn(string $state): string => match ($state) {
+                        'pending' => 'warning',
+                        'disetujui' => 'success',
+                        'ditolak' => 'danger',
+                        default => 'gray',
+                    })
+                    ->icon(fn(string $state): string => match ($state) {
+                        'pending' => 'heroicon-o-clock',
+                        'disetujui' => 'heroicon-o-check-circle',
+                        'ditolak' => 'heroicon-o-x-circle',
+                        default => 'heroicon-o-question-mark-circle',
+                    })
+                    ->formatStateUsing(fn(string $state): string => match ($state) {
+                        'pending' => 'Menunggu Verifikasi',
+                        'disetujui' => 'Disetujui',
+                        'ditolak' => 'Ditolak',
                         default => $state,
-                    }),
+                    })
+                    ->sortable(),
+
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('Diajukan')
                     ->dateTime('d M Y, H:i')
                     ->sortable()
                     ->toggleable(),
-                Tables\Columns\TextColumn::make('updated_at')
-                    ->label('Terakhir Update')
-                    ->dateTime('d M Y, H:i')
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
                     ->label('Filter Status')
                     ->options([
-                        'pending' => 'Menunggu',
+                        'pending' => 'Menunggu Verifikasi',
                         'disetujui' => 'Disetujui',
                         'ditolak' => 'Ditolak',
                     ]),
@@ -300,17 +341,91 @@ class PengajuanMagangResource extends Resource
                     }),
             ])
             ->actions([
-                Tables\Actions\ViewAction::make()
-                    ->label('Lihat')
-                    ->icon('heroicon-o-eye'),
-                Tables\Actions\EditAction::make()
-                    ->label('Edit')
-                    ->icon('heroicon-o-pencil'),
-                Tables\Actions\DeleteAction::make()
-                    ->label('Hapus')
-                    ->icon('heroicon-o-trash'),
+                Tables\Actions\ActionGroup::make([
+                    Tables\Actions\Action::make('approve_quick')
+                        ->label('Setujui Pengajuan')
+                        ->icon('heroicon-o-check-circle')
+                        ->color('success')
+                        ->requiresConfirmation()
+                        ->modalHeading('Setujui Pengajuan Magang Mandiri')
+                        ->modalDescription(fn($record) => "Apakah Anda yakin ingin menyetujui pengajuan magang mandiri dari {$record->user?->name} ({$record->asal_kampus})?")
+                        ->modalSubmitActionLabel('Ya, Setujui & Kirim Email')
+                        ->visible(fn($record) => $record->status !== 'disetujui')
+                        ->action(function ($record) {
+                            $record->update([
+                                'status' => 'disetujui',
+                                'disetujui_pada' => now(),
+                                'alasan_penolakan' => null,
+                            ]);
+
+                            if ($record->user && $record->user->email) {
+                                try {
+                                    Mail::to($record->user->email)->send(new PengajuanMagangStatusMail($record));
+                                } catch (\Exception $e) {
+                                    // Ignore mail send failure
+                                }
+                            }
+
+                            Notification::make()
+                                ->title('Pengajuan Disetujui')
+                                ->body("Pengajuan {$record->user?->name} telah disetujui dan email notifikasi telah dikirim.")
+                                ->success()
+                                ->send();
+                        }),
+
+                    Tables\Actions\Action::make('reject_quick')
+                        ->label('Tolak Pengajuan')
+                        ->icon('heroicon-o-x-circle')
+                        ->color('danger')
+                        ->form([
+                            Forms\Components\Textarea::make('alasan_penolakan')
+                                ->label('Alasan Penolakan')
+                                ->required()
+                                ->rows(3)
+                                ->placeholder('Isikan alasan penolakan...'),
+                        ])
+                        ->modalHeading('Tolak Pengajuan Magang Mandiri')
+                        ->modalSubmitActionLabel('Ya, Tolak & Kirim Email')
+                        ->visible(fn($record) => $record->status !== 'ditolak')
+                        ->action(function ($record, array $data) {
+                            $record->update([
+                                'status' => 'ditolak',
+                                'alasan_penolakan' => $data['alasan_penolakan'],
+                            ]);
+
+                            if ($record->user && $record->user->email) {
+                                try {
+                                    Mail::to($record->user->email)->send(new PengajuanMagangStatusMail($record));
+                                } catch (\Exception $e) {
+                                    // Ignore mail send failure
+                                }
+                            }
+
+                            Notification::make()
+                                ->title('Pengajuan Ditolak')
+                                ->body("Pengajuan {$record->user?->name} telah ditolak dan email notifikasi telah dikirim.")
+                                ->warning()
+                                ->send();
+                        }),
+
+                    Tables\Actions\ViewAction::make()
+                        ->label('Lihat Detail')
+                        ->icon('heroicon-o-eye')
+                        ->color('info'),
+
+                    Tables\Actions\EditAction::make()
+                        ->label('Edit Pengajuan')
+                        ->icon('heroicon-o-pencil-square'),
+
+                    Tables\Actions\DeleteAction::make()
+                        ->label('Hapus Pengajuan')
+                        ->icon('heroicon-o-trash'),
+                ])
+                ->icon('heroicon-m-ellipsis-vertical')
+                ->color('gray')
+                ->tooltip('Menu Aksi')
+                ->iconButton()
             ])
-            ->actionsColumnLabel('Aksi')
             ->actionsAlignment('start')
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -319,20 +434,38 @@ class PengajuanMagangResource extends Resource
                         ->label('Setujui Terpilih')
                         ->icon('heroicon-o-check-circle')
                         ->color('success')
-                        ->action(fn($records) => $records->each->update(['status' => 'disetujui', 'disetujui_pada' => now()]))
+                        ->action(function ($records) {
+                            $records->each(function ($record) {
+                                $record->update(['status' => 'disetujui', 'disetujui_pada' => now()]);
+                                if ($record->user && $record->user->email) {
+                                    try {
+                                        Mail::to($record->user->email)->send(new PengajuanMagangStatusMail($record));
+                                    } catch (\Exception $e) {}
+                                }
+                            });
+                        })
                         ->requiresConfirmation()
-                        ->modalHeading('Setujui Pengajuan'),
+                        ->modalHeading('Setujui Pengajuan Terpilih'),
                     Tables\Actions\BulkAction::make('reject')
                         ->label('Tolak Terpilih')
                         ->icon('heroicon-o-x-circle')
                         ->color('danger')
-                        ->action(fn($records) => $records->each->update(['status' => 'ditolak']))
+                        ->action(function ($records) {
+                            $records->each(function ($record) {
+                                $record->update(['status' => 'ditolak']);
+                                if ($record->user && $record->user->email) {
+                                    try {
+                                        Mail::to($record->user->email)->send(new PengajuanMagangStatusMail($record));
+                                    } catch (\Exception $e) {}
+                                }
+                            });
+                        })
                         ->requiresConfirmation()
-                        ->modalHeading('Tolak Pengajuan'),
+                        ->modalHeading('Tolak Pengajuan Terpilih'),
                 ]),
             ])
-            ->emptyStateHeading('Belum Ada Pengajuan Magang')
-            ->emptyStateDescription('Pengajuan magang dari mahasiswa akan muncul di sini.')
+            ->emptyStateHeading('Belum Ada Pengajuan Magang Mandiri')
+            ->emptyStateDescription('Pengajuan magang mandiri dari mahasiswa akan muncul di sini.')
             ->emptyStateIcon('heroicon-o-document-plus');
     }
 

@@ -95,20 +95,23 @@
 <body>
     <div class="header">
         <h1>{{ $title }}</h1>
-        <p>Aplikasi Anak Magang (AMang)</p>
+        <p>Aplikasi Anak Magang (SiAMang)</p>
         <p>Dicetak pada: {{ now()->translatedFormat('d F Y H:i') }}</p>
     </div>
 
     <table>
         <thead>
             <tr>
-                <th width="5%">No</th>
+                <th width="4%">No</th>
                 <th>Nama Mahasiswa</th>
+                @if(isset($type) && $type === 'pendaftaran')
+                    <th>Posisi Lowongan</th>
+                @endif
                 <th>Asal Kampus</th>
                 <th>Jurusan</th>
-                <th width="15%">Periode</th>
+                <th width="14%">Periode</th>
                 <th width="12%">Status</th>
-                <th width="15%">Diajukan Pada</th>
+                <th width="14%">Tanggal Daftar</th>
             </tr>
         </thead>
         <tbody>
@@ -117,13 +120,20 @@
                     <td class="text-center">{{ $index + 1 }}</td>
                     <td>
                         <strong>{{ $item->user->name ?? '-' }}</strong>
-                        <div style="font-size: 8px; color: #777">{{ $item->no_hp ?? '-' }}</div>
+                        <div style="font-size: 8px; color: #777">{{ $item->user->email ?? $item->no_hp ?? '-' }}</div>
                     </td>
+                    @if(isset($type) && $type === 'pendaftaran')
+                        <td><strong>{{ $item->requirement->posisi ?? '-' }}</strong></td>
+                    @endif
                     <td>{{ $item->asal_kampus }}</td>
                     <td>{{ $item->jurusan }}</td>
                     <td class="text-center">
-                        {{ \Carbon\Carbon::parse($item->tanggal_mulai)->format('d/m/y') }} -
-                        {{ \Carbon\Carbon::parse($item->tanggal_selesai)->format('d/m/y') }}
+                        @if($item->tanggal_mulai && $item->tanggal_selesai)
+                            {{ \Carbon\Carbon::parse($item->tanggal_mulai)->format('d/m/y') }} -
+                            {{ \Carbon\Carbon::parse($item->tanggal_selesai)->format('d/m/y') }}
+                        @else
+                            -
+                        @endif
                     </td>
                     <td class="text-center">
                         @php
@@ -137,14 +147,14 @@
                         @endphp
                         <span class="badge {{ $class }}">{{ strtoupper($status) }}</span>
                     </td>
-                    <td class="text-center">{{ $item->created_at->format('d/m/Y H:i') }}</td>
+                    <td class="text-center">{{ optional($item->created_at)?->format('d/m/Y H:i') ?? '-' }}</td>
                 </tr>
             @endforeach
         </tbody>
     </table>
 
     <div class="footer">
-        Dokumen ini dihasilkan secara otomatis oleh Sistem AMang.
+        Dokumen ini dihasilkan secara otomatis oleh Sistem SiAMang.
     </div>
 </body>
 

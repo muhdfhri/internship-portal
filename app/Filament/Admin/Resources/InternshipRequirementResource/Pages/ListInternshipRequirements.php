@@ -21,21 +21,28 @@ class ListInternshipRequirements extends ListRecords
         ];
     }
 
-    // Perbaikan: Ubah dari protected menjadi public
     public function getTabs(): array
     {
         return [
-            'semua' => Tab::make('Semua')
-                ->badge($this->getModel()::count()),
-            'aktif' => Tab::make('Aktif')
+            'semua' => Tab::make('Semua Program')
+                ->icon('heroicon-o-academic-cap')
+                ->badge($this->getModel()::count())
+                ->badgeColor('gray'),
+            'aktif' => Tab::make('Program Aktif')
+                ->icon('heroicon-o-check-circle')
                 ->modifyQueryUsing(fn(Builder $query) => $query->where('is_active', true))
-                ->badge($this->getModel()::where('is_active', true)->count()),
-            'tidak_aktif' => Tab::make('Tidak Aktif')
+                ->badge($this->getModel()::where('is_active', true)->count())
+                ->badgeColor('success'),
+            'tidak_aktif' => Tab::make('Nonaktif')
+                ->icon('heroicon-o-x-circle')
                 ->modifyQueryUsing(fn(Builder $query) => $query->where('is_active', false))
-                ->badge($this->getModel()::where('is_active', false)->count()),
-            'berlaku' => Tab::make('Masih Berlaku')
+                ->badge($this->getModel()::where('is_active', false)->count())
+                ->badgeColor('danger'),
+            'berlaku' => Tab::make('Masih Buka')
+                ->icon('heroicon-o-clock')
                 ->modifyQueryUsing(fn(Builder $query) => $query->where('is_active', true)->where('deadline', '>=', now()))
-                ->badge($this->getModel()::where('is_active', true)->where('deadline', '>=', now())->count()),
+                ->badge($this->getModel()::where('is_active', true)->where('deadline', '>=', now())->count())
+                ->badgeColor('info'),
         ];
     }
 }

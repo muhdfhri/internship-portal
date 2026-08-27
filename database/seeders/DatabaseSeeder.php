@@ -16,7 +16,7 @@ class DatabaseSeeder extends Seeder
             AdminSeeder::class,
             // Add other seeders here
         ]);
-        
+
         // Panggil UniversitasSeeder
         $this->call([
             UniversitasSeeder::class,

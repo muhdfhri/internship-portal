@@ -13,18 +13,18 @@ use App\Http\Controllers\PengajuanMagangController;
 use App\Models\InternshipRequirement;
 use Illuminate\Http\Request;
 use App\Http\Controllers\InternshipRequirementController;
+use App\Http\Controllers\DaftarMagangController;
 
 // Halaman utama (home)
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
+// Halaman Tentang Program
+Route::get('/tentang-program', function () {
+    return view('tentang-program');
+})->name('tentang-program');
+
 // Halaman daftar semua lowongan
-Route::get('/daftar-magang', function () {
-    $requirements = InternshipRequirement::where('is_active', true)
-        ->where('deadline', '>=', now())
-        ->orderBy('deadline', 'asc')
-        ->paginate(10);
-    return view('daftar-magang', compact('requirements'));
-})->name('daftar-magang');
+Route::get('/daftar-magang', [DaftarMagangController::class, 'index'])->name('daftar-magang');
 
 // Halaman detail lowongan
 Route::get('/lowongan/{id}', function ($id) {

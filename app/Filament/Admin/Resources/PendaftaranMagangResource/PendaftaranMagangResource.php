@@ -45,7 +45,8 @@ class PendaftaranMagangResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        return static::getModel()::where('status', 'pending')->count();
+        $pendingCount = static::getModel()::where('status', 'pending')->count();
+        return $pendingCount > 0 ? (string) $pendingCount : null;
     }
 
     public static function getNavigationBadgeColor(): ?string
@@ -395,18 +396,29 @@ class PendaftaranMagangResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('user.name')
-                    ->label('Nama')
+                    ->label('Nama Pemohon')
                     ->searchable()
                     ->sortable()
+                    ->weight('bold')
+                    ->icon('heroicon-o-user')
                     ->description(fn($record) => $record->user->email)
                     ->copyable()
                     ->copyMessage('Email disalin!')
                     ->copyMessageDuration(1500),
 
+                Tables\Columns\TextColumn::make('requirement.posisi')
+                    ->label('Lowongan Magang')
+                    ->searchable()
+                    ->sortable()
+                    ->weight('bold')
+                    ->icon('heroicon-o-briefcase')
+                    ->default(fn($record) => $record->requirement?->posisi ?? '-'),
+
                 Tables\Columns\TextColumn::make('asal_kampus')
                     ->label('Asal Kampus')
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->icon('heroicon-o-academic-cap'),
 
                 Tables\Columns\TextColumn::make('jurusan')
                     ->label('Jurusan')
@@ -417,7 +429,8 @@ class PendaftaranMagangResource extends Resource
                 Tables\Columns\TextColumn::make('tanggal_mulai')
                     ->label('Mulai')
                     ->date('d M Y')
-                    ->sortable(),
+                    ->sortable()
+                    ->icon('heroicon-o-calendar'),
 
                 Tables\Columns\TextColumn::make('tanggal_selesai')
                     ->label('Selesai')
@@ -866,10 +879,9 @@ class PendaftaranMagangResource extends Resource
                                 ->send();
                         }),
                 ])
-                    ->label('Aksi')  // <-- INI MEMBUAT LABEL "Aksi" MUNCUL
-                    ->icon('heroicon-o-cog-6-tooth')
-                    ->tooltip('Kelola pendaftaran')
-                    ->button()  // Membuat tombol dropdown terlihat seperti tombol
+                    ->icon('heroicon-m-ellipsis-vertical')
+                    ->tooltip('Menu Aksi')
+                    ->iconButton()
                     ->color('gray'),
             ])
             ->bulkActions([
@@ -1041,167 +1053,15 @@ class PendaftaranMagangResource extends Resource
                         }),
                 ]),
             ])
-            ->headerActions([
-                Action::make('toggle_pendaftaran')
-                    ->label(fn() => Setting::first()?->status_pendaftaran ? 'Tutup Pendaftaran' : 'Buka Pendaftaran')
-                    ->icon(fn() => Setting::first()?->status_pendaftaran ? 'heroicon-o-lock-closed' : 'heroicon-o-lock-open')
-                    ->color(fn() => Setting::first()?->status_pendaftaran ? 'danger' : 'success')
-                    ->requiresConfirmation()
-                    ->modalHeading(fn() => Setting::first()?->status_pendaftaran ? 'Tutup Pendaftaran Magang' : 'Buka Pendaftaran Magang')
-                    ->modalDescription(fn() => Setting::first()?->status_pendaftaran
-                        ? 'Menutup pendaftaran akan mencegah mahasiswa baru mendaftar. Yakin ingin menutup pendaftaran?'
-                        : 'Membuka pendaftaran akan memungkinkan mahasiswa baru mendaftar. Yakin ingin membuka pendaftaran?')
-                    ->modalSubmitActionLabel(fn() => Setting::first()?->status_pendaftaran ? 'Ya, Tutup Pendaftaran' : 'Ya, Buka Pendaftaran')
-                    ->action(function () {
-                        $setting = Setting::first();
-                        if (!$setting) {
-                            $setting = Setting::create(['status_pendaftaran' => 1]);
-                        }
-
-                        $oldStatus = $setting->status_pendaftaran;
-                        $setting->update(['status_pendaftaran' => !$oldStatus]);
-
-                        Notification::make()
-                            ->title($oldStatus ? 'Pendaftaran Ditutup' : 'Pendaftaran Dibuka')
-                            ->icon($oldStatus ? 'heroicon-o-lock-closed' : 'heroicon-o-lock-open')
-                            ->color($oldStatus ? 'danger' : 'success')
-                            ->send();
-                    }),
-
-                Action::make('dashboard_stats')
-                    ->label('Statistik Pendaftaran')
-                    ->icon('heroicon-o-chart-bar')
-                    ->color('gray')
-                    ->action(function () {
-                        $pendingCount = PendaftaranMagang::where('status', 'pending')->count();
-                        $acceptedCount = PendaftaranMagang::where('status', 'diterima')->count();
-                        $rejectedCount = PendaftaranMagang::where('status', 'ditolak')->count();
-                        $totalCount = PendaftaranMagang::count();
-
-                        $acceptRate = $totalCount > 0 ? round(($acceptedCount / $totalCount) * 100) : 0;
-
-                        $periode = InternshipRequirement::where('is_active', true)->first();
-
-                        $currentPeriodCount = 0;
-                        $currentPeriodAccepted = 0;
-                        $kuotaRemainingText = 'Tidak ada periode aktif';
-
-                        if ($periode) {
-                            $currentPeriodCount = PendaftaranMagang::where('created_at', '>=', $periode->created_at)
-                                ->where('created_at', '<=', $periode->deadline)
-                                ->count();
-
-                            $currentPeriodAccepted = PendaftaranMagang::where('status', 'diterima')
-                                ->where('created_at', '>=', $periode->created_at)
-                                ->where('created_at', '<=', $periode->deadline)
-                                ->count();
-
-                            $remaining = $periode->quota - $currentPeriodAccepted;
-                            $kuotaRemainingText = "Kuota tersisa: {$remaining} dari {$periode->quota}";
-                        }
-
-                        $message = "<div class='space-y-3'>";
-                        $message .= "<div><span class='font-medium'>Total Pendaftaran:</span> {$totalCount}</div>";
-                        $message .= "<div><span class='font-medium'>Pending:</span> {$pendingCount}</div>";
-                        $message .= "<div><span class='font-medium'>Diterima:</span> {$acceptedCount}</div>";
-                        $message .= "<div><span class='font-medium'>Ditolak:</span> {$rejectedCount}</div>";
-                        $message .= "<div><span class='font-medium'>Tingkat Penerimaan:</span> {$acceptRate}%</div>";
-
-                        if ($periode) {
-                            $message .= "<hr class='my-2'>";
-                            $message .= "<div><span class='font-medium'>Periode Saat Ini:</span> {$periode->period}</div>";
-                            $message .= "<div><span class='font-medium'>Pendaftar Periode Ini:</span> {$currentPeriodCount}</div>";
-                            $message .= "<div><span class='font-medium'>Diterima Periode Ini:</span> {$currentPeriodAccepted}</div>";
-                            $message .= "<div><span class='font-medium'>{$kuotaRemainingText}</span></div>";
-                        }
-
-                        $message .= "</div>";
-
-                        Notification::make()
-                            ->title('Statistik Pendaftaran Magang')
-                            ->body(new HtmlString($message))
-                            ->icon('heroicon-o-chart-bar')
-                            ->color('primary')
-                            ->persistent()
-                            ->send();
-                    }),
-
-                Action::make('print_monthly')
-                    ->label('Print Bulanan')
-                    ->icon('heroicon-o-printer')
-                    ->color('primary')
-                    ->form([
-                        Forms\Components\TextInput::make('year')
-                            ->label('Tahun')
-                            ->required()
-                            ->default(date('Y'))
-                            ->numeric()
-                            ->minValue(2000)
-                            ->maxValue(date('Y')),
-                        Forms\Components\Select::make('month')
-                            ->label('Bulan')
-                            ->required()
-                            ->options([
-                                '01' => 'Januari',
-                                '02' => 'Februari',
-                                '03' => 'Maret',
-                                '04' => 'April',
-                                '05' => 'Mei',
-                                '06' => 'Juni',
-                                '07' => 'Juli',
-                                '08' => 'Agustus',
-                                '09' => 'September',
-                                '10' => 'Oktober',
-                                '11' => 'November',
-                                '12' => 'Desember',
-                            ]),
-                    ])
-                    ->modal()
-                    ->action(function (array $data, $livewire) {
-                        $url = route('pendaftaran.printMonthly', ['year' => $data['year'], 'month' => $data['month']]);
-                        $livewire->redirect($url, true);
-                    }),
-            ])
-            ->groups([
-                Group::make('status')
-                    ->getTitleFromRecordUsing(fn(PendaftaranMagang $record): string => match ($record->status) {
-                        'pending' => 'Pending',
-                        'diterima' => 'Diterima',
-                        'ditolak' => 'Ditolak',
-                        default => $record->status,
-                    })
-                    ->collapsible(),
-                Group::make('created_at')
-                    ->date()
-                    ->label('Bulan Pendaftaran')
-                    ->collapsible(),
-                Group::make('asal_kampus')
-                    ->label('Kampus')
-                    ->collapsible(),
-            ])
             ->emptyStateIcon('heroicon-o-clipboard')
             ->emptyStateHeading('Belum ada pendaftaran')
             ->emptyStateDescription('Belum ada mahasiswa yang mendaftar magang untuk periode ini.')
             ->emptyStateActions([
-                Action::make('buka_pendaftaran')
-                    ->label('Buka Pendaftaran')
-                    ->icon('heroicon-o-lock-open')
-                    ->color('primary')
-                    ->action(function () {
-                        $setting = Setting::first();
-                        if (!$setting) {
-                            $setting = Setting::create(['status_pendaftaran' => 1]);
-                        } else {
-                            $setting->update(['status_pendaftaran' => 1]);
-                        }
-
-                        Notification::make()
-                            ->title('Pendaftaran Dibuka')
-                            ->icon('heroicon-o-lock-open')
-                            ->color('success')
-                            ->send();
-                    })
-                    ->visible(fn() => !Setting::first()?->status_pendaftaran),
+                Action::make('manage_requirements')
+                    ->label('Kelola Lowongan Magang')
+                    ->url(route('filament.admin.resources.internship-requirements.index'))
+                    ->icon('heroicon-o-academic-cap')
+                    ->button(),
             ])
             ->recordClasses(fn(PendaftaranMagang $record) => match ($record->status) {
                 'pending' => 'border-l-4 border-warning-500',

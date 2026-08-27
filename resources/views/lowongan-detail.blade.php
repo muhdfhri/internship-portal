@@ -2,11 +2,11 @@
 
 @section('content')
   @php
-    $pendaftar = $requirement->pendaftaranMagang()->where('status', 'diterima')->count();
+    $pendaftar = $requirement->pendaftaranMagang()->whereIn('status', ['diterima', 'disetujui'])->count();
     $sisaKuota = $requirement->quota - $pendaftar;
     $percentage = $requirement->quota > 0 ? min(($pendaftar / $requirement->quota) * 100, 100) : 0;
     $daysLeft = now()->diffInDays($requirement->deadline, false);
-    $isOpen = $requirement->is_active && $requirement->deadline >= now();
+    $isOpen = $requirement->is_active && $requirement->deadline->format('Y-m-d') >= now('Asia/Jakarta')->format('Y-m-d');
 
     // Cek status user jika sudah login
     $userStatus = null;
@@ -74,13 +74,13 @@
           </div>
           <div class="flex-1">
             <div class="flex flex-wrap items-center gap-3 mb-3">
-              @if($isOpen && !$userStatus['is_accepted'] && $sisaKuota > 0)
+              @if($isOpen && !($userStatus['is_accepted'] ?? false) && $sisaKuota > 0)
                 <span
                   class="inline-flex items-center gap-1.5 px-3 py-1 bg-green-100 text-green-700 text-xs font-semibold rounded-full">
                   <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
                   Pendaftaran Dibuka
                 </span>
-              @elseif($userStatus['is_accepted'])
+              @elseif($userStatus['is_accepted'] ?? false)
                 <span
                   class="inline-flex items-center gap-1.5 px-3 py-1 bg-green-100 text-green-700 text-xs font-semibold rounded-full">
                   <i data-lucide="award" class="w-3.5 h-3.5"></i>
@@ -246,27 +246,6 @@
                 <p class="text-[#6B7FA3] text-sm mt-1">Segera daftarkan diri Anda sebelum kuota penuh!</p>
               </div>
 
-              <!-- Info Batasan Pendaftaran (hanya untuk user yang login) -->
-              @auth
-                @if(!$userStatus['is_accepted'])
-                  <div class="mb-4 p-3 bg-[#F8FAFE] rounded-xl border border-[rgba(3,53,102,0.08)]">
-                    <div class="flex items-center justify-between text-sm mb-2">
-                      <span class="text-[#6B7FA3]">Sisa kuota pendaftaran Anda:</span>
-                      <span class="font-bold text-[#033566]">{{ $remainingQuota }} / 3</span>
-                    </div>
-                    <div class="w-full h-1.5 bg-[#EEF3FA] rounded-full overflow-hidden">
-                      <div
-                        class="h-full bg-gradient-to-r from-[#033566] to-[#03305C] rounded-full transition-all duration-500"
-                        style="width: {{ (($userStatus['max_applications'] - $remainingQuota) / $userStatus['max_applications']) * 100 }}%">
-                      </div>
-                    </div>
-                    <p class="text-[10px] text-[#6B7FA3] mt-2 flex items-center gap-1">
-                      <i data-lucide="info" class="w-3 h-3"></i>
-                      Maksimal {{ $userStatus['max_applications'] }} pendaftaran aktif
-                    </p>
-                  </div>
-                @endif
-              @endauth
 
               <!-- Stats -->
               <div class="flex items-center justify-around py-4 mb-4 bg-[#F8FAFE] rounded-xl">
@@ -361,7 +340,7 @@
                         <i data-lucide="alert-circle" class="w-8 h-8 text-red-600 mx-auto mb-2"></i>
                         <p class="text-sm font-semibold text-red-700">Batas pendaftaran tercapai</p>
                         <p class="text-xs text-red-600 mt-1">Anda sudah memiliki {{ $activeApplications }} pendaftaran aktif.
-                          Maksimal {{ $userStatus['max_applications'] }} pendaftaran.</p>
+                          Maksimal {{ $userStatus['max_applications'] ?? 3 }} pendaftaran.</p>
                         <a href="{{ route('riwayat.pendaftaran') }}"
                           class="inline-block mt-3 text-xs text-red-600 hover:underline">Kelola pendaftaran saya →</a>
                       </div>

@@ -215,6 +215,11 @@
         document.addEventListener('DOMContentLoaded', function () {
             updateRealtimeTimes();
             setInterval(updateRealtimeTimes, 10000);
+
+            // Clean URL hash (e.g. #hero) automatically without reloading
+            if (window.location.hash === '#hero' || window.location.hash === '#') {
+                history.replaceState(null, null, window.location.pathname + window.location.search);
+            }
         });
     </script>
 

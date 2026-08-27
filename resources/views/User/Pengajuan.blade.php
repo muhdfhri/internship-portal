@@ -292,7 +292,32 @@
                     </div>
                 </div>
 
-                {{-- FORM PENGAJUAN MAGANG MANDIRI --}}
+                {{-- FORM PENGAJUAN MAGANG MANDIRI / BANNER DITERIMA MAGANG RESMI --}}
+            @elseif(isset($pendaftaranResmi) && $pendaftaranResmi)
+                <div class="bg-white rounded-2xl shadow-sm border border-[#E2E8F4] overflow-hidden">
+                    <div class="flex items-center gap-3 px-6 py-4 border-b border-[#E2E8F4]">
+                        <div class="w-9 h-9 rounded-xl bg-green-100 flex items-center justify-center">
+                            <i data-lucide="check-circle" class="w-5 h-5 text-green-600"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-extrabold text-[#0A1F3F] text-base">Diterima pada Program Magang</h3>
+                            <p class="text-[#6B7FA3] text-xs">Status pendaftaran magang Anda telah disetujui</p>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700">✓ Diterima</span>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <div class="bg-green-50 border border-green-200 rounded-xl p-5">
+                            <h5 class="font-bold text-green-700 text-sm mb-1">Selamat! Anda sudah diterima pada Program Magang 🎉</h5>
+                            <p class="text-xs text-green-600/80 leading-relaxed">
+                                Anda telah diterima di lowongan <strong>{{ $pendaftaranResmi->requirement->posisi ?? 'Program Magang' }}</strong>. Oleh karena itu, Anda tidak dapat mengajukan magang mandiri baru.
+                            </p>
+                        </div>
+                        <a href="{{ route('pendaftaran') }}"
+                            class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#033566] text-white font-semibold text-sm rounded-xl hover:bg-[#03305C] transition-all">
+                            <i data-lucide="briefcase" class="w-4 h-4"></i> Lihat Pendaftaran Magang Saya
+                        </a>
+                    </div>
+                </div>
             @else
                 <div class="bg-white rounded-2xl shadow-sm border border-[#E2E8F4] overflow-hidden">
                     <div class="flex items-center gap-3 px-6 py-4 border-b border-[#E2E8F4]">

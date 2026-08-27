@@ -123,18 +123,14 @@ class PendaftaranMagang extends Model
      */
     public function getPeriodeInfoAttribute(): ?array
     {
-        $periode = InternshipRequirement::where('deadline', '>=', $this->created_at)
-            ->where('created_at', '<=', $this->created_at)
-            ->orderBy('deadline', 'asc')
-            ->first();
+        $periode = $this->requirement;
 
         if (!$periode) {
             return null;
         }
 
-        $acceptedCount = static::where('status', 'diterima')
-            ->where('created_at', '>=', $periode->created_at)
-            ->where('created_at', '<=', $periode->deadline)
+        $acceptedCount = static::whereIn('status', ['diterima', 'disetujui'])
+            ->where('requirement_id', $periode->id)
             ->count();
 
         $remainingQuota = $periode->quota - $acceptedCount;

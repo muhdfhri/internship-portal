@@ -51,4 +51,36 @@ class User extends Authenticatable implements FilamentUser
     {
         $this->notify(new ResetPasswordNotification($token));
     }
+
+    /**
+     * Cek apakah user sudah diterima/disetujui di program magang manapun (Mandiri atau Non-Mandiri)
+     */
+    public function hasActiveAcceptedInternship(): bool
+    {
+        $acceptedNonMandiri = PendaftaranMagang::where('user_id', $this->id)
+            ->where('status', 'diterima')
+            ->exists();
+
+        $acceptedMandiri = PengajuanMagang::where('user_id', $this->id)
+            ->where('status', 'disetujui')
+            ->exists();
+
+        return $acceptedNonMandiri || $acceptedMandiri;
+    }
+
+    /**
+     * Mendapatkan jenis magang di mana user diterima ('non_mandiri', 'mandiri', atau null)
+     */
+    public function getAcceptedInternshipType(): ?string
+    {
+        if (PendaftaranMagang::where('user_id', $this->id)->where('status', 'diterima')->exists()) {
+            return 'non_mandiri';
+        }
+
+        if (PengajuanMagang::where('user_id', $this->id)->where('status', 'disetujui')->exists()) {
+            return 'mandiri';
+        }
+
+        return null;
+    }
 }

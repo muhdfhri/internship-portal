@@ -11,17 +11,29 @@ class PengajuanMagangController extends Controller
 {
     public function create()
     {
+        $user = Auth::user();
+
         // Ambil semua status termasuk 'ditolak' agar user bisa melihat keterangan penolakan
-        $pengajuan = PengajuanMagang::where('user_id', Auth::id())
+        $pengajuan = PengajuanMagang::where('user_id', $user->id)
             ->whereIn('status', ['pending', 'disetujui', 'ditolak'])
             ->latest()
             ->first();
 
-        return view('user.pengajuan', compact('pengajuan'));
+        // Ambil data Pendaftaran Magang resmi (non-mandiri) yang diterima jika ada
+        $pendaftaranResmi = \App\Models\PendaftaranMagang::where('user_id', $user->id)
+            ->where('status', 'diterima')
+            ->latest()
+            ->first();
+
+        return view('user.pengajuan', compact('pengajuan', 'pendaftaranResmi'));
     }
 
     public function store(Request $request)
     {
+        // ── Cek apakah user sudah diterima/disetujui di program magang manapun ───
+        if (Auth::user()->hasActiveAcceptedInternship()) {
+            return redirect()->back()->with('error', 'Anda sudah dinyatakan diterima/disetujui pada program magang. Tidak dapat membuat pengajuan baru.');
+        }
         $request->validate([
             'asal_kampus' => 'required|string|max:255',
             'jurusan' => 'required|string|max:255',

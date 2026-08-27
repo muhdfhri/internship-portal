@@ -84,16 +84,18 @@ class InternshipRequirement extends Model
         return $this->quota - $this->accepted_count;
     }
 
-    // Memeriksa apakah periode sudah kedaluwarsa
+    // Memeriksa apakah periode sudah kedaluwarsa (berakhir tepat pukul 00:00 WIB pada hari berikutnya)
     public function getIsExpiredAttribute(): bool
     {
-        return $this->deadline < now();
+        if (!$this->deadline) {
+            return false;
+        }
+        return $this->deadline->format('Y-m-d') < now('Asia/Jakarta')->format('Y-m-d');
     }
 
     // Memeriksa apakah periode magang saat ini aktif berdasarkan waktu dunia nyata
     public function isCurrentlyActive(): bool
     {
-        // Jika flag is_active false atau deadline sudah lewat, maka tidak aktif
         return $this->is_active && !$this->is_expired;
     }
 
@@ -101,13 +103,13 @@ class InternshipRequirement extends Model
     public function scopeCurrentlyActive($query)
     {
         return $query->where('is_active', true)
-            ->whereDate('deadline', '>=', now());
+            ->whereDate('deadline', '>=', now('Asia/Jakarta')->format('Y-m-d'));
     }
 
-    // Scope untuk mendapatkan hanya persyaratan aktif dan belum kedaluwarsa (tetap dipertahankan)
+    // Scope untuk mendapatkan hanya persyaratan aktif dan belum kedaluwarsa
     public function scopeActiveAndNotExpired($query)
     {
         return $query->where('is_active', true)
-            ->whereDate('deadline', '>=', now());
+            ->whereDate('deadline', '>=', now('Asia/Jakarta')->format('Y-m-d'));
     }
 }

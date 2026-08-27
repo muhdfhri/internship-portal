@@ -22,8 +22,10 @@
 
             <!-- Desktop Nav -->
             <nav class="hidden lg:flex items-center gap-1">
-                <a href="{{ url('/') }}#hero"
-                    class="nav-link px-4 py-2 text-sm font-medium text-[#6B7FA3] hover:text-[#06213E] rounded-lg hover:bg-[#06213E]/5 transition-all duration-200">Beranda</a>
+                <a href="{{ route('home') }}"
+                    class="nav-link px-4 py-2 text-sm font-medium text-[#6B7FA3] hover:text-[#06213E] rounded-lg hover:bg-[#06213E]/5 transition-all duration-200 {{ request()->routeIs('home') ? 'active' : '' }}">Beranda</a>
+                <a href="{{ route('tentang-program') }}"
+                    class="nav-link px-4 py-2 text-sm font-medium text-[#6B7FA3] hover:text-[#06213E] rounded-lg hover:bg-[#06213E]/5 transition-all duration-200 {{ request()->routeIs('tentang-program') ? 'active' : '' }}">Tentang Program</a>
                 <a href="{{ url('/') }}#about"
                     class="nav-link px-4 py-2 text-sm font-medium text-[#6B7FA3] hover:text-[#06213E] rounded-lg hover:bg-[#06213E]/5 transition-all duration-200">Alur
                     Pendaftaran</a>
@@ -133,18 +135,7 @@
             </nav>
 
             <!-- Mobile: right side -->
-            <div class="flex items-center gap-3 lg:hidden">
-                @auth
-                    <div
-                        class="w-8 h-8 rounded-full bg-gradient-to-br from-[#06213E] to-[#06213E]/80 flex items-center justify-center shadow-sm">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                        </svg>
-                    </div>
-                @endauth
-
+            <div class="flex items-center gap-2 lg:hidden">
                 <!-- Hamburger -->
                 <button id="mobile-menu-btn"
                     class="w-9 h-9 flex flex-col items-center justify-center gap-[5px] rounded-lg hover:bg-[#06213E]/5 transition-colors"
@@ -163,42 +154,76 @@
     <!-- Mobile Menu -->
     <div id="mobile-menu" class="lg:hidden overflow-hidden transition-all duration-300 ease-in-out"
         style="max-height: 0; opacity: 0;">
-        <div class="container mx-auto px-6 max-w-6xl pb-5 pt-1">
-            <div class="border-t border-[rgba(6,33,62,0.06)] pt-4 flex flex-col gap-1">
-                <a href="{{ url('/') }}#hero"
-                    class="mobile-nav-link px-4 py-2.5 text-sm font-medium text-[#6B7FA3] hover:text-[#06213E] hover:bg-[#06213E]/5 rounded-lg transition-all duration-200">Beranda</a>
-                <a href="{{ url('/') }}#about"
-                    class="mobile-nav-link px-4 py-2.5 text-sm font-medium text-[#6B7FA3] hover:text-[#06213E] hover:bg-[#06213E]/5 rounded-lg transition-all duration-200">Alur
-                    Pendaftaran</a>
-                <a href="{{ url('/') }}#faq"
-                    class="mobile-nav-link px-4 py-2.5 text-sm font-medium text-[#6B7FA3] hover:text-[#06213E] hover:bg-[#06213E]/5 rounded-lg transition-all duration-200">FAQ</a>
-                <div class="border-t border-[rgba(6,33,62,0.06)] my-2 pt-3 flex flex-col gap-2">
+        <div class="container mx-auto px-4 max-w-6xl pb-5 pt-2">
+            <div class="bg-white rounded-2xl border border-[rgba(6,33,62,0.1)] p-4 shadow-xl flex flex-col gap-2">
+                @auth
+                    <!-- User Profile Banner in Mobile Menu -->
+                    <div class="flex items-center gap-3 px-3 py-2.5 bg-[#F4F7FB] rounded-xl mb-1 border border-[rgba(6,33,62,0.06)]">
+                        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#06213E] to-[#06213E]/80 flex items-center justify-center text-white font-bold text-sm shadow-sm flex-shrink-0">
+                            {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-extrabold text-[#0A1F3F] truncate">{{ Auth::user()->name }}</p>
+                            <p class="text-xs text-[#6B7FA3] truncate">{{ Auth::user()->email }}</p>
+                        </div>
+                    </div>
+                @endauth
+
+                <!-- Main Nav Links -->
+                <div class="flex flex-col gap-1">
+                    <a href="{{ route('home') }}"
+                        class="mobile-nav-link flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium text-[#6B7FA3] hover:text-[#06213E] hover:bg-[#06213E]/5 rounded-xl transition-all duration-200 {{ request()->routeIs('home') ? 'active' : '' }}">
+                        <i data-lucide="home" class="w-4 h-4 text-[#6B7FA3]"></i> Beranda
+                    </a>
+                    <a href="{{ route('tentang-program') }}"
+                        class="mobile-nav-link flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium text-[#6B7FA3] hover:text-[#06213E] hover:bg-[#06213E]/5 rounded-xl transition-all duration-200 {{ request()->routeIs('tentang-program') ? 'active' : '' }}">
+                        <i data-lucide="info" class="w-4 h-4 text-[#6B7FA3]"></i> Tentang Program
+                    </a>
+                    <a href="{{ url('/') }}#about"
+                        class="mobile-nav-link flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium text-[#6B7FA3] hover:text-[#06213E] hover:bg-[#06213E]/5 rounded-xl transition-all duration-200">
+                        <i data-lucide="compass" class="w-4 h-4 text-[#6B7FA3]"></i> Alur Pendaftaran
+                    </a>
+                    <a href="{{ url('/') }}#faq"
+                        class="mobile-nav-link flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium text-[#6B7FA3] hover:text-[#06213E] hover:bg-[#06213E]/5 rounded-xl transition-all duration-200">
+                        <i data-lucide="help-circle" class="w-4 h-4 text-[#6B7FA3]"></i> FAQ
+                    </a>
+                </div>
+
+                <div class="border-t border-[rgba(6,33,62,0.08)] pt-2 flex flex-col gap-1">
                     @auth
                         @if(auth()->user()->role === 'admin')
                             <a href="{{ url('/admin') }}"
-                                class="flex items-center justify-center gap-2 text-sm font-semibold text-[#06213E] border border-[rgba(6,33,62,0.12)] py-2.5 rounded-full hover:bg-[#06213E]/5 transition-all">Admin
-                                Panel</a>
+                                class="flex items-center gap-3 px-3.5 py-2.5 text-sm font-semibold text-[#06213E] hover:bg-[#06213E]/5 rounded-xl transition-all">
+                                <i data-lucide="shield" class="w-4 h-4 text-[#06213E]"></i> Admin Panel
+                            </a>
                         @else
                             <a href="{{ route('user.pendaftaran') }}"
-                                class="flex items-center justify-center gap-2 text-sm font-semibold text-white bg-gradient-to-r from-[#06213E] to-[#06213E]/80 py-2.5 rounded-full hover:shadow-md transition-all">Dashboard</a>
+                                class="flex items-center gap-3 px-3.5 py-2.5 text-sm font-semibold text-[#06213E] hover:bg-[#06213E]/5 rounded-xl transition-all">
+                                <i data-lucide="layout-dashboard" class="w-4 h-4 text-[#06213E]"></i> Dashboard
+                            </a>
                             <a href="{{ route('profile') }}"
-                                class="flex items-center justify-center gap-2 text-sm font-semibold text-[#06213E] border border-[rgba(6,33,62,0.12)] py-2.5 rounded-full hover:bg-[#06213E]/5 transition-all">
-                                Profil Saya</a>
+                                class="flex items-center gap-3 px-3.5 py-2.5 text-sm font-semibold text-[#06213E] hover:bg-[#06213E]/5 rounded-xl transition-all">
+                                <i data-lucide="user" class="w-4 h-4 text-[#06213E]"></i> Profil Saya
+                            </a>
                             <a href="{{ route('riwayat.pendaftaran') }}"
-                                class="flex items-center justify-center gap-2 text-sm font-semibold text-[#06213E] border border-[rgba(6,33,62,0.12)] py-2.5 rounded-full hover:bg-[#06213E]/5 transition-all">
-                                Riwayat Pendaftaran</a>
+                                class="flex items-center gap-3 px-3.5 py-2.5 text-sm font-semibold text-[#06213E] hover:bg-[#06213E]/5 rounded-xl transition-all">
+                                <i data-lucide="history" class="w-4 h-4 text-[#06213E]"></i> Riwayat Pendaftaran
+                            </a>
                         @endif
-                        <div class="pt-1">
+
+                        <div class="border-t border-[rgba(6,33,62,0.06)] mt-1 pt-1">
                             <a href="#" id="mobile-logout-btn"
-                                class="flex items-center justify-center gap-2 text-sm font-semibold text-white bg-red-500 py-2.5 rounded-full hover:bg-red-600 transition-all shadow-sm">
-                                <i data-lucide="log-out" class="w-4 h-4"></i> Keluar / Logout
+                                class="flex items-center gap-3 px-3.5 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 rounded-xl transition-all">
+                                <i data-lucide="log-out" class="w-4 h-4 text-red-500"></i> Keluar / Logout
                             </a>
                         </div>
                     @else
-                        <a href="{{ route('login') }}"
-                            class="flex items-center justify-center text-sm font-semibold text-[#06213E] border border-[rgba(6,33,62,0.12)] py-2.5 rounded-full hover:bg-[#06213E]/5 transition-all">Login</a>
-                        <a href="{{ route('register') }}"
-                            class="flex items-center justify-center text-sm font-semibold text-white bg-gradient-to-r from-[#06213E] to-[#06213E]/80 py-2.5 rounded-full hover:shadow-md transition-all">Daftar</a>
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <a href="{{ route('login') }}"
+                                class="flex items-center justify-center text-sm font-semibold text-[#06213E] border border-[rgba(6,33,62,0.12)] py-2.5 rounded-xl hover:bg-[#06213E]/5 transition-all">Login</a>
+                            <a href="{{ route('register') }}"
+                                class="flex items-center justify-center text-sm font-semibold text-white bg-gradient-to-r from-[#06213E] to-[#06213E]/80 py-2.5 rounded-xl hover:shadow-md transition-all">Daftar</a>
+                        </div>
                     @endauth
                 </div>
             </div>

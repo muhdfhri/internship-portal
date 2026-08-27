@@ -36,26 +36,25 @@ class InternshipRequirementResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        static $count = null;
-        if ($count === null) {
-            $count = static::getModel()::currentlyActive()->count();
-        }
-        return $count;
+        $count = static::getModel()::currentlyActive()->count();
+        return $count > 0 ? (string) $count : null;
     }
 
     public static function getNavigationBadgeColor(): ?string
     {
-        $count = static::getNavigationBadge();
+        $count = static::getModel()::currentlyActive()->count();
         return $count > 0 ? 'success' : 'warning';
     }
 
     private static function hitungTotalPendaftar($periode)
     {
-        $jumlahPendaftar = PendaftaranMagang::where('status', 'diterima')
+        if (!$periode || !$periode->exists) {
+            return 0;
+        }
+
+        return PendaftaranMagang::whereIn('status', ['diterima', 'disetujui'])
             ->where('requirement_id', $periode->id)
             ->count();
-
-        return $jumlahPendaftar;
     }
 
     public static function form(Forms\Form $form): Forms\Form
@@ -85,7 +84,8 @@ class InternshipRequirementResource extends Resource
                                 DatePicker::make('deadline')
                                     ->label('Batas Waktu Pendaftaran')
                                     ->required()
-                                    ->helperText('Tanggal terakhir penerimaan pendaftaran')
+                                    ->beforeOrEqual('tanggal_mulai')
+                                    ->helperText('Tanggal terakhir pendaftaran (wajib sebelum/sama dengan tanggal mulai magang)')
                                     ->weekStartsOnSunday(),
                             ])
                             ->columns(2),
@@ -106,7 +106,8 @@ class InternshipRequirementResource extends Resource
                                     ->required()
                                     ->native(false)
                                     ->displayFormat('d/m/Y')
-                                    ->helperText('Tanggal berakhirnya kegiatan magang'),
+                                    ->afterOrEqual('tanggal_mulai')
+                                    ->helperText('Tanggal berakhirnya kegiatan magang (harus setelah/sama dengan tanggal mulai)'),
                             ])
                             ->columns(2),
 
@@ -117,9 +118,16 @@ class InternshipRequirementResource extends Resource
                                 TextInput::make('quota')
                                     ->label('Kuota Pendaftar')
                                     ->numeric()
-                                    ->minValue(1)
+                                    ->minValue(function ($record) {
+                                        if (!$record || !$record->exists) return 1;
+                                        return max(1, self::hitungTotalPendaftar($record));
+                                    })
                                     ->required()
-                                    ->helperText('Jumlah maksimal pendaftar yang diterima'),
+                                    ->helperText(function ($record) {
+                                        if (!$record || !$record->exists) return 'Jumlah maksimal pendaftar yang diterima';
+                                        $diterima = self::hitungTotalPendaftar($record);
+                                        return "Jumlah maksimal. Minimal {$diterima} (sesuai jumlah pendaftar yang sudah diterima saat ini).";
+                                    }),
 
                                 TextInput::make('jurusan')
                                     ->label('Jurusan')
@@ -140,8 +148,8 @@ class InternshipRequirementResource extends Resource
                                         $persentase = $record->quota > 0 ? round(($jumlahPendaftar / $record->quota) * 100) : 0;
 
                                         $detailHTML = "<div class='mt-1 text-sm'>";
-                                        $detailHTML .= "<span class='font-medium'>Total Pendaftar:</span> {$jumlahPendaftar} orang<br>";
-                                        $detailHTML .= "<span class='font-medium'>Kuota:</span> {$record->quota} orang<br>";
+                                        $detailHTML .= "<span class='font-medium'>Total Diterima:</span> {$jumlahPendaftar} orang<br>";
+                                        $detailHTML .= "<span class='font-medium'>Total Kuota:</span> {$record->quota} orang<br>";
                                         $detailHTML .= "<span class='font-medium'>Sisa Kuota:</span> {$sisaKuota} orang<br>";
                                         $detailHTML .= "<span class='font-medium'>Persentase Terisi:</span> {$persentase}%";
                                         $detailHTML .= "</div>";
@@ -258,10 +266,11 @@ class InternshipRequirementResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('posisi')
-                    ->label('Posisi')
+                    ->label('Posisi Lowongan')
                     ->searchable()
                     ->sortable()
                     ->weight('bold')
+                    ->icon('heroicon-o-briefcase')
                     ->limit(30)
                     ->tooltip(fn(Model $record): string => $record->posisi ?? '-'),
 
@@ -269,11 +278,13 @@ class InternshipRequirementResource extends Resource
                     ->label('Periode')
                     ->searchable()
                     ->sortable()
+                    ->icon('heroicon-o-calendar')
                     ->toggleable(),
 
                 TextColumn::make('jurusan')
                     ->label('Jurusan')
                     ->searchable()
+                    ->icon('heroicon-o-academic-cap')
                     ->limit(25)
                     ->tooltip(fn(Model $record): string => $record->jurusan ?? '-')
                     ->toggleable(),
@@ -288,39 +299,39 @@ class InternshipRequirementResource extends Resource
                         $record->is_expired
                         ? 'danger'
                         : ($record->deadline->diffInDays(now()) <= 7 ? 'warning' : 'success')
-                    ),
-
-                TextColumn::make('tanggal_mulai')
-                    ->label('Mulai Magang')
-                    ->date('d M Y')
-                    ->sortable()
-                    ->toggleable(),
-
-                TextColumn::make('tanggal_selesai')
-                    ->label('Selesai Magang')
-                    ->date('d M Y')
-                    ->sortable()
-                    ->toggleable(),
-
-                TextColumn::make('quota')
-                    ->label('Kuota')
-                    ->numeric()
-                    ->sortable()
-                    ->alignCenter(),
+                    )
+                    ->formatStateUsing(function ($state, $record) {
+                        if ($record->is_expired) {
+                            return 'Kadaluarsa (' . $record->deadline->format('d M') . ')';
+                        }
+                        $days = round(now()->diffInDays($record->deadline, false));
+                        if ($days <= 0) {
+                            return 'Hari Ini (' . $record->deadline->format('d M') . ')';
+                        }
+                        return $record->deadline->format('d M Y') . " ({$days}hr lagi)";
+                    }),
 
                 TextColumn::make('terisi')
-                    ->label('Terisi')
+                    ->label('Terisi / Kuota')
+                    ->badge()
                     ->getStateUsing(function (Model $record) {
                         $jumlahPendaftar = self::hitungTotalPendaftar($record);
                         $persentase = $record->quota > 0 ? round(($jumlahPendaftar / $record->quota) * 100) : 0;
                         return "{$jumlahPendaftar}/{$record->quota} ({$persentase}%)";
                     })
-                    ->sortable(false)
+                    ->color(function (Model $record) {
+                        $jumlahPendaftar = self::hitungTotalPendaftar($record);
+                        $persentase = $record->quota > 0 ? round(($jumlahPendaftar / $record->quota) * 100) : 0;
+                        if ($persentase >= 100) return 'danger';
+                        if ($persentase >= 75) return 'warning';
+                        return 'success';
+                    })
                     ->alignCenter(),
 
                 TextColumn::make('location')
                     ->label('Lokasi')
                     ->searchable()
+                    ->icon('heroicon-o-map-pin')
                     ->limit(20)
                     ->tooltip(function (Model $record): string {
                         return $record->location;
@@ -386,39 +397,51 @@ class InternshipRequirementResource extends Resource
                     }),
             ])
             ->actions([
-                Tables\Actions\ViewAction::make()
-                    ->icon('heroicon-o-eye'),
-                Tables\Actions\EditAction::make()
-                    ->icon('heroicon-o-pencil'),
+                Tables\Actions\ActionGroup::make([
+                    Tables\Actions\ViewAction::make()
+                        ->label('Lihat Detail')
+                        ->icon('heroicon-o-eye')
+                        ->color('info'),
 
-                Tables\Actions\Action::make('toggle_active')
-                    ->label(fn(Model $record): string => $record->is_active ? 'Nonaktifkan' : 'Aktifkan')
-                    ->icon(fn(Model $record): string => $record->is_active ? 'heroicon-o-x-circle' : 'heroicon-o-check-circle')
-                    ->color(fn(Model $record): string => $record->is_active ? 'danger' : 'success')
-                    ->requiresConfirmation()
-                    ->modalHeading(
-                        fn(Model $record): string =>
-                        $record->is_active
-                        ? 'Nonaktifkan Program Magang "' . ($record->posisi ?? $record->period) . '"?'
-                        : 'Aktifkan Program Magang "' . ($record->posisi ?? $record->period) . '"?'
-                    )
-                    ->modalDescription(
-                        fn(Model $record): string =>
-                        $record->is_active
-                        ? 'Program magang ini tidak akan ditampilkan kepada pengguna setelah dinonaktifkan.'
-                        : 'Program magang ini akan ditampilkan kepada pengguna jika masih dalam deadline.'
-                    )
-                    ->modalSubmitActionLabel(
-                        fn(Model $record): string =>
-                        $record->is_active ? 'Ya, Nonaktifkan' : 'Ya, Aktifkan'
-                    )
-                    ->action(function (Model $record): void {
-                        $record->update(['is_active' => !$record->is_active]);
-                    }),
+                    Tables\Actions\EditAction::make()
+                        ->label('Edit Lowongan')
+                        ->icon('heroicon-o-pencil-square'),
 
-                Tables\Actions\DeleteAction::make()
-                    ->icon('heroicon-o-trash'),
+                    Tables\Actions\Action::make('toggle_active')
+                        ->label(fn(Model $record): string => $record->is_active ? 'Nonaktifkan Lowongan' : 'Aktifkan Lowongan')
+                        ->icon(fn(Model $record): string => $record->is_active ? 'heroicon-o-x-circle' : 'heroicon-o-check-badge')
+                        ->color(fn(Model $record): string => $record->is_active ? 'warning' : 'success')
+                        ->requiresConfirmation()
+                        ->modalHeading(
+                            fn(Model $record): string =>
+                            $record->is_active
+                            ? 'Nonaktifkan Program Magang "' . ($record->posisi ?? $record->period) . '"?'
+                            : 'Aktifkan Program Magang "' . ($record->posisi ?? $record->period) . '"?'
+                        )
+                        ->modalDescription(
+                            fn(Model $record): string =>
+                            $record->is_active
+                            ? 'Program magang ini tidak akan ditampilkan kepada pengguna setelah dinonaktifkan.'
+                            : 'Program magang ini akan ditampilkan kepada pengguna jika masih dalam deadline.'
+                        )
+                        ->modalSubmitActionLabel(
+                            fn(Model $record): string =>
+                            $record->is_active ? 'Ya, Nonaktifkan' : 'Ya, Aktifkan'
+                        )
+                        ->action(function (Model $record): void {
+                            $record->update(['is_active' => !$record->is_active]);
+                        }),
+
+                    Tables\Actions\DeleteAction::make()
+                        ->label('Hapus Lowongan')
+                        ->icon('heroicon-o-trash'),
+                ])
+                ->icon('heroicon-m-ellipsis-vertical')
+                ->color('gray')
+                ->tooltip('Menu Aksi')
+                ->iconButton()
             ])
+            ->actionsColumnLabel('Aksi')
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),
@@ -511,9 +534,7 @@ class InternshipRequirementResource extends Resource
                         Infolists\Components\TextEntry::make('detail_kuota')
                             ->label(false)
                             ->getStateUsing(function (Model $record) {
-                                $jumlahPendaftar = PendaftaranMagang::where('status', 'diterima')
-                                    ->where('requirement_id', $record->id)
-                                    ->count();
+                                $jumlahPendaftar = self::hitungTotalPendaftar($record);
 
                                 $sisaKuota = max(0, $record->quota - $jumlahPendaftar);
                                 $persentaseTerisi = $record->quota > 0 ? round(($jumlahPendaftar / $record->quota) * 100) : 0;
@@ -521,12 +542,12 @@ class InternshipRequirementResource extends Resource
                                 $html = '<div class="space-y-3">';
                                 $html .= '<div class="p-4 bg-blue-50 rounded-lg border border-blue-100 mb-4">';
                                 $html .= '<p class="text-blue-700 font-medium mb-2">Informasi Kuota</p>';
-                                $html .= '<p class="text-sm text-blue-600">Sistem menghitung kuota berdasarkan jumlah pendaftar yang diterima.</p>';
+                                $html .= '<p class="text-sm text-blue-600">Sistem menghitung kuota berdasarkan jumlah pendaftar yang diterima/disetujui.</p>';
                                 $html .= '</div>';
 
                                 $html .= '<div class="grid grid-cols-2 gap-4">';
-                                $html .= '<div><span class="font-medium">Total Pendaftar:</span> ' . $jumlahPendaftar . ' orang</div>';
-                                $html .= '<div><span class="font-medium">Kuota:</span> ' . $record->quota . ' orang</div>';
+                                $html .= '<div><span class="font-medium">Total Diterima:</span> ' . $jumlahPendaftar . ' orang</div>';
+                                $html .= '<div><span class="font-medium">Total Kuota:</span> ' . $record->quota . ' orang</div>';
                                 $html .= '<div><span class="font-medium">Sisa Kuota:</span> ' . $sisaKuota . ' orang</div>';
                                 $html .= '<div><span class="font-medium">Persentase Terisi:</span> ' . $persentaseTerisi . '%</div>';
                                 $html .= '</div>';
